@@ -1,0 +1,9 @@
+node_modules
+certs
+docs
+config.json
+playlists.json
+tts-local/sample.mp3
+tts-local/sample.wav
+tts-local/models/*
+!tts-local/models/.gitkeep

@@ -1,0 +1,6 @@
+edge-tts>=6.1.12
+transformers>=4.45.0
+scipy>=1.11.0
+torch>=2.2.0
+pyttsx3>=2.90
+segno>=1.6.1

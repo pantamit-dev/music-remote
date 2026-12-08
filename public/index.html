@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#131313" id="meta-theme-color" />
+  <title>Music Remote</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#FC430F',
+            'dark-on-primary': '#131313',
+            'dark-primary-container': '#FC430F',
+            'dark-secondary': '#E3F212',
+            'dark-secondary-container': '#E3F212',
+            'dark-tertiary': '#E3F212',
+            'dark-tertiary-container': '#E3F212',
+            'dark-error': '#FFB4AB',
+            'dark-error-container': '#93000A',
+            'dark-surface': '#131313',
+            'dark-surface-bright': '#393939',
+            'dark-surface-container-lowest': '#0E0E0E',
+            'dark-surface-container-low': '#1C1B1B',
+            'dark-surface-container': '#201F1F',
+            'dark-surface-container-high': '#2A2A2A',
+            'dark-on-surface': '#FAECED',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '16px',
+            'lg': '20px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'page-margin': '16px',
+          },
+          fontFamily: {
+            'display': ['"Quicksand"', 'sans-serif'],
+            'headline': ['"Noto Sans Thai"', 'sans-serif'],
+            'title': ['"Noto Sans Thai"', 'sans-serif'],
+            'body': ['"Noto Sans Thai"', 'sans-serif'],
+            'label': ['"Noto Sans Thai"', 'sans-serif'],
+            'mono': ['"Space Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '240ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Quicksand:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <style>
+    html { color-scheme: dark; }
+    html:not(.dark) { color-scheme: light; }
+    button, a, input, select { touch-action: manipulation; }
+
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    .ambient-glow-top {
+      background: radial-gradient(circle at 50% 0%, rgba(252, 67, 15, 0.20), transparent 65%);
+    }
+    .ambient-glow-bottom {
+      background: radial-gradient(circle at 80% 90%, rgba(227, 242, 18, 0.14), transparent 60%);
+    }
+
+    /* From Uiverse.io by Danishrehman786 - https://uiverse.io/Danishrehman786/bright-tiger-94
+       MIT License, Copyright (c) Danishrehman786 (Danish Rehman) */
+    .uiverse-black-hole {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .uiverse-black-hole::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 150%;
+      height: 140%;
+      background: radial-gradient(ellipse at 50% 55%, transparent 10%, black 50%);
+      z-index: 2;
+    }
+    .uiverse-black-hole::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse at 50% 75%, #a900ff 20%, transparent 75%);
+      mix-blend-mode: overlay;
+      z-index: 5;
+    }
+    .bh-aura {
+      position: absolute;
+      top: -71.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30%;
+      height: 400%;
+      background: linear-gradient(20deg, #00f8f1, #ffbd1e20 16.5%, #fe848f 33%, #fe848f20 49.5%, #00f8f1 66%, #00f8f160 85.5%, #ffbd1e 100%);
+      background-size: 100% 200%;
+      border-radius: 0 0 100% 100%;
+      filter: blur(50px);
+      mix-blend-mode: plus-lighter;
+      opacity: 0.75;
+      z-index: 3;
+      animation: bh-aura-glow 5s infinite linear;
+    }
+    .bh-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(transparent, transparent 1px, white 1px, white 2px);
+      mix-blend-mode: overlay;
+      opacity: 0.25;
+      z-index: 10;
+    }
+    .bh-tunnel {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80%;
+      height: 80%;
+      z-index: 1;
+    }
+    .bh-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid #444;
+      animation: bh-ring-pulse 10s infinite linear;
+    }
+    .bh-ring:nth-child(1) { animation-delay: 0s; width: 10%; height: 10%; }
+    .bh-ring:nth-child(2) { animation-delay: 1s; width: 20%; height: 20%; }
+    .bh-ring:nth-child(3) { animation-delay: 2s; width: 30%; height: 30%; }
+    .bh-ring:nth-child(4) { animation-delay: 3s; width: 40%; height: 40%; }
+    .bh-ring:nth-child(5) { animation-delay: 4s; width: 50%; height: 50%; }
+    .bh-ring:nth-child(6) { animation-delay: 5s; width: 60%; height: 60%; }
+    .bh-ring:nth-child(7) { animation-delay: 6s; width: 70%; height: 70%; }
+    .bh-ring:nth-child(8) { animation-delay: 7s; width: 80%; height: 80%; }
+    .bh-ring:nth-child(9) { animation-delay: 8s; width: 90%; height: 90%; }
+    .bh-ring:nth-child(10) { animation-delay: 9s; width: 100%; height: 100%; }
+    @keyframes bh-aura-glow {
+      0% { background-position: 0 100%; }
+      100% { background-position: 0 300%; }
+    }
+    @keyframes bh-ring-pulse {
+      0% { width: 0; height: 0; opacity: 1; }
+      100% { width: 100%; height: 100%; opacity: 0; }
+    }
+
+    /* Uiverse.io bottom nav (MIT License, 3bdel3ziz-T) */
+    .uiverse-radio-nav {
+      --col-orange: #fc430f;
+      --col-dark: #1c1b1b;
+      --col-darkGray: #8a8385;
+      width: fit-content;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 2px;
+      background-color: var(--col-dark);
+      border-radius: 30px;
+    }
+    .uiverse-radio-label, .uiverse-action-btn {
+      padding: 10px 14px;
+      transition: transform 200ms ease, opacity 200ms ease;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+    }
+    .uiverse-radio-label input[type="radio"] { display: none; }
+    .uiverse-radio-label > svg, .uiverse-action-btn > svg {
+      transition: transform 300ms ease, fill 300ms ease;
+      fill: var(--col-darkGray);
+      width: 16px;
+      height: 16px;
+    }
+    .uiverse-radio-label:hover:not(:has(input:checked)) > svg,
+    .uiverse-action-btn:hover > svg {
+      fill: #e3f212;
+      opacity: 0.9;
+    }
+    .uiverse-action-btn:active > svg {
+      fill: var(--col-orange);
+      transform: scale(1.15);
+    }
+    .uiverse-action-btn.voice-active > svg {
+      fill: var(--col-orange);
+      transform: scale(1.2);
+      filter: drop-shadow(0 0 6px rgba(252, 67, 15, 0.8));
+    }
+    .uiverse-radio-label::before {
+      content: "";
+      display: block;
+      width: 0%;
+      height: 2px;
+      border-radius: 5px;
+      position: relative;
+      top: 22px;
+      background: var(--col-orange);
+      transition: width 200ms ease;
+    }
+    .uiverse-radio-label:has(input:checked) > svg {
+      fill: var(--col-orange);
+      transform: scale(1.2) translateY(-3px);
+    }
+    .uiverse-radio-label:has(input:checked)::before {
+      width: 100%;
+      top: 25px;
+    }
+
+    /* From Uiverse.io by cn_9433 - https://uiverse.io/cn_9433/silly-goat-0
+       MIT License, Copyright (c) kennyotsu-monochromia (kennyotsu monochromia), cn_9433 (ΛΖΓΥ) */
+    .uiverse-brand-btn {
+      --black: #000000;
+      --ch-black: #141414;
+      --eer-black: #1b1b1b;
+      --night-rider: #2e2e2e;
+      --white: #ffffff;
+      --af-white: #f3f3f3;
+      --ch-white: #e1e1e1;
+      border-radius: 20px;
+      height: 39px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: none;
+      color: var(--white);
+      position: relative;
+      z-index: 1;
+      cursor: pointer;
+      font-weight: 500;
+      transition: transform 0.2s ease-out;
+      background-color: var(--ch-black);
+    }
+    .uiverse-brand-btn:before,
+    .uiverse-brand-btn:after {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: -1px;
+      border-radius: 22px;
+      background: linear-gradient(
+        45deg,
+        var(--ch-black),
+        var(--eer-black),
+        var(--night-rider),
+        var(--ch-white),
+        var(--night-rider),
+        var(--eer-black),
+        var(--ch-black),
+        var(--ch-black)
+      );
+      background-size: 400%;
+      width: calc(100% + 2px);
+      height: calc(100% + 2px);
+      z-index: -1;
+      animation: steam 20s linear infinite;
+    }
+    .uiverse-brand-btn:after { filter: blur(50px); }
+    @keyframes steam {
+      0% { background-position: 0 0; }
+      50% { background-position: 400% 0; }
+      100% { background-position: 0 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .uiverse-brand-btn:before, .uiverse-brand-btn:after, .bh-aura, .bh-ring, .animate-pulse { animation: none !important; }
+    }
+
+    /* Native select dark mode readability */
+    select.gp-select {
+      background-color: #201F1F;
+      color: #FAECED;
+    }
+    html:not(.dark) select.gp-select {
+      background-color: #F0EDEC;
+      color: #1C1B1B;
+    }
+
+    /* Light mode overrides (using GlassPulse Remote light palette tokens) */
+    html:not(.dark) body { background-color: #FCF9F8; color: #1C1B1B; }
+    html:not(.dark) .uiverse-black-hole { opacity: 0.08; }
+    html:not(.dark) [data-glass-card],
+    html:not(.dark) #qrPopover {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      border-color: rgba(28, 27, 27, 0.14) !important;
+      color: #1C1B1B !important;
+    }
+    html:not(.dark) .text-dark-on-surface { color: #1C1B1B !important; }
+    html:not(.dark) .text-dark-secondary,
+    html:not(.dark) .text-dark-tertiary { color: #5C6300 !important; }
+    html:not(.dark) [class*="bg-dark-surface-container-high"] {
+      background-color: #EBE7E7 !important;
+      border-color: rgba(28, 27, 27, 0.14) !important;
+      color: #1C1B1B !important;
+    }
+    html:not(.dark) [class*="bg-dark-surface-container-high"]:hover {
+      background-color: #DCD9D9 !important;
+    }
+    html:not(.dark) [class*="bg-dark-surface-container-lowest"] {
+      background-color: #FFFFFF !important;
+      color: #1C1B1B !important;
+    }
+    html:not(.dark) [class*="bg-white/5"] {
+      background-color: #F0EDEC !important;
+      border-color: rgba(28, 27, 27, 0.12) !important;
+      color: #1C1B1B !important;
+    }
+    html:not(.dark) [class*="bg-white/10"] {
+      background-color: rgba(28, 27, 27, 0.10) !important;
+    }
+    html:not(.dark) [class*="border-white/10"] {
+      border-color: rgba(28, 27, 27, 0.12) !important;
+    }
+    html:not(.dark) .bg-dark-primary-container {
+      background-color: #DC3400 !important;
+      color: #FFFFFF !important;
+    }
+    html:not(.dark) #searchInputWrap {
+      background-color: #FFFFFF !important;
+      border-color: #5C6300 !important;
+      box-shadow: 0 0 12px rgba(92, 99, 0, 0.22) !important;
+    }
+    html:not(.dark) #volBar {
+      background-color: #5C6300 !important;
+      box-shadow: 0 0 8px rgba(92, 99, 0, 0.35) !important;
+    }
+    html:not(.dark) .uiverse-radio-nav {
+      --col-dark: #ffffff;
+      --col-darkGray: #747684;
+      border-color: rgba(28, 27, 27, 0.14) !important;
+    }
+    html:not(.dark) #nav-play-pause-btn,
+    html:not(.dark) #navPlayPauseBtn { border-color: #FCF9F8 !important; }
+    html:not(.dark) .uiverse-brand-btn { background-color: #1C1B1B; }
+
+    .modal-panel { overscroll-behavior: contain; }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-surface-container-lowest">
+  <div class="min-h-[100dvh] w-full relative overflow-x-hidden flex flex-col items-center">
+    <div class="pointer-events-none fixed inset-0 z-0 opacity-45" aria-hidden="true">
+      <div class="uiverse-black-hole">
+        <div class="bh-tunnel">
+          <div class="bh-ring"></div><div class="bh-ring"></div><div class="bh-ring"></div>
+          <div class="bh-ring"></div><div class="bh-ring"></div><div class="bh-ring"></div>
+          <div class="bh-ring"></div><div class="bh-ring"></div><div class="bh-ring"></div>
+          <div class="bh-ring"></div>
+        </div>
+        <div class="bh-aura"></div>
+        <div class="bh-overlay"></div>
+      </div>
+    </div>
+    <div class="pointer-events-none fixed inset-0 ambient-glow-top" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed inset-0 ambient-glow-bottom" aria-hidden="true"></div>
+
+    <!-- Fixed Floating Banner Header -->
+    <header data-glass-card class="fixed top-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-32px)] max-w-md md:max-w-xl flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-dark-surface-container-low/85 backdrop-blur-2xl border border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
+      <button type="button" id="brandBtn" class="uiverse-brand-btn min-w-0 shrink active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary" aria-label="Music Remote">
+        <span class="w-5 h-5 rounded-full bg-dark-primary-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[13px] text-dark-surface-container-lowest" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+        </span>
+        <span class="font-display text-label-sm leading-none text-white truncate">Music Remote</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="connBadge" title="กำลังเชื่อมต่อ…" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-dark-surface-container-high/80 border border-white/10 backdrop-blur-md">
+          <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-white/40" aria-hidden="true"></span>
+          <span id="connText" class="sr-only">กำลังเชื่อมต่อ…</span>
+        </div>
+
+        <button id="themeToggleBtn" type="button" title="สลับโหมดมืด / สว่าง" aria-label="สลับโหมดมืดหรือสว่าง" aria-pressed="true" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span id="themeToggleIcon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+        </button>
+
+        <button id="playlistBtn" type="button" title="คิวเพลงและเพลย์ลิสต์" aria-label="เปิดคิวและเพลย์ลิสต์" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">queue_music</span>
+        </button>
+
+        <button id="settingsBtn" type="button" title="ตั้งค่าและค่ากำหนด" aria-label="เปิดการตั้งค่า" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="relative z-10 w-full max-w-md md:max-w-xl px-page-margin pt-20 pb-28 flex flex-col gap-4">
+
+      <!-- Main Bento Grid -->
+      <main class="grid grid-cols-2 gap-3">
+        <!-- Bento 1 (Full Width): Now Playing & Transport Hero -->
+        <section data-glass-card aria-label="กำลังเล่นบน Brave" class="col-span-2 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-dark-primary/25 shadow-[0_0_28px_rgba(252,67,15,0.12)] p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-1.5 opacity-75">
+              <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">equalizer</span>
+              <span class="font-label text-label-sm uppercase tracking-wider">กำลังเล่นบน BRAVE</span>
+            </div>
+            <span id="timeReadout" class="font-mono text-mono-sm tabular-nums text-dark-secondary">0:00 / 0:00</span>
+          </div>
+
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h1 id="nowTitle" class="font-headline text-headline-md text-dark-on-surface text-balance leading-snug break-words">กำลังโหลดข้อมูล…</h1>
+            <p id="nowChannel" class="font-body text-body-md opacity-65 truncate min-h-[1.25rem]"></p>
+          </div>
+
+          <!-- Clickable Progress Scrubber -->
+          <div id="progressBar" class="relative w-full h-2 rounded-full bg-white/10 overflow-hidden cursor-pointer" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="ความคืบหน้าวิดีโอ">
+            <div id="progressFill" class="h-full w-0 rounded-full bg-dark-primary-container transition-[width] duration-300"></div>
+          </div>
+
+          <!-- Transport Row -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="seekBackBtn" type="button" aria-label="ย้อนกลับ" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">replay_10</span>
+            </button>
+
+            <button onclick="ctrl('prev')" type="button" aria-label="ก่อนหน้า" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_previous</span>
+            </button>
+
+            <button id="playPauseBtn" onclick="ctrl('toggle')" type="button" class="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-dark-primary-container text-dark-surface-container-lowest font-label text-label-lg transition-transform duration-state-change hover:opacity-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+              <span id="playPauseIcon" class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+              <span id="playPauseLabel">เล่น</span>
+            </button>
+
+            <button onclick="ctrl('next')" type="button" aria-label="ถัดไป" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_next</span>
+            </button>
+
+            <button id="seekFwdBtn" type="button" aria-label="ข้ามไปข้างหน้า" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forward_10</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Bento 2 (Left Half): Volume Bento -->
+        <section data-glass-card aria-label="ระดับเสียง" class="col-span-1 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-white/10 p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-label text-label-sm opacity-70">ระดับเสียง</span>
+            <span id="volText" class="font-mono text-mono-sm tabular-nums">100%</span>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="volBar" class="h-full w-full rounded-full bg-dark-secondary shadow-[0_0_10px_rgba(227,242,18,0.45)] transition-[width] duration-200"></div>
+          </div>
+
+          <div class="flex items-center justify-between gap-1.5">
+            <button onclick="ctrl('volDown')" type="button" aria-label="ลดเสียง" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 transition-transform duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_down</span>
+            </button>
+            <button id="muteBtn" onclick="ctrl('mute')" type="button" aria-pressed="false" aria-label="ปิดเสียง" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 transition-transform duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span id="muteIcon" class="material-symbols-outlined text-[17px]" aria-hidden="true">volume_off</span>
+            </button>
+            <button onclick="ctrl('volUp')" type="button" aria-label="เพิ่มเสียง" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/5 border border-white/10 transition-transform duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Bento 3 (Right Half): Quick Video Utilities -->
+        <section data-glass-card aria-label="เครื่องมือวิดีโอ" class="col-span-1 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-white/10 p-4 flex flex-col justify-between gap-2">
+          <button id="skipAdBtn" onclick="ctrl('skipAd')" type="button" class="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-md bg-dark-primary-container/20 border border-dark-primary/50 font-label text-label-sm whitespace-nowrap transition-transform duration-state-change hover:bg-dark-primary-container/30 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-[17px] text-dark-primary" aria-hidden="true">fast_forward</span>
+            <span id="skipAdLabel">ข้ามโฆษณา</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="ctrl('captions')" type="button" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-md bg-white/5 border border-white/10 font-label text-label-sm whitespace-nowrap transition-transform duration-state-change hover:bg-white/10 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">closed_caption</span>
+              <span>ซับ</span>
+            </button>
+
+            <button onclick="ctrl('fullscreen')" type="button" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-2 rounded-md bg-white/5 border border-white/10 font-label text-label-sm whitespace-nowrap transition-transform duration-state-change hover:bg-white/10 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">fullscreen</span>
+              <span>เต็มจอ</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Bento 4 (Full Width): Voice Command Tile -->
+        <section id="voiceSection" data-glass-card aria-label="สั่งงานด้วยเสียง" class="col-span-2 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-white/10 p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-title text-title-md text-dark-on-surface">สั่งงานด้วยเสียง</h2>
+            <span id="voiceSource" aria-live="polite" class="font-label text-label-sm px-2.5 py-1 rounded-full bg-dark-tertiary-container/15 border border-dark-tertiary/30 text-dark-tertiary">พร้อมฟัง</span>
+          </div>
+
+          <button id="micBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 min-h-[52px] px-5 py-3 rounded-lg bg-gradient-to-r from-dark-primary-container to-dark-secondary-container text-dark-surface-container-lowest font-label text-label-lg shadow-[0_0_24px_rgba(227,242,18,0.22)] transition-transform duration-state-change hover:opacity-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+            <span id="micIcon" class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">mic</span>
+            <span id="micLabel">กดเพื่อสั่งด้วยเสียง</span>
+          </button>
+
+          <p id="voiceTranscript" aria-live="polite" class="font-body text-body-sm opacity-70 leading-relaxed">
+            ตัวอย่าง: “เปิดเพลงแสงสุดท้าย”, “ค้นหาเพลง Bodyslam”, “เลื่อนไปด้านหน้า 15 วินาที”, “เปิดวอลลุ่ม 50%”
+          </p>
+        </section>
+
+        <!-- Bento 5 (Full Width): Search & Results Tile -->
+        <section id="searchSection" data-glass-card aria-label="ค้นหาหรือส่งคำสั่ง" class="col-span-2 rounded-xl bg-dark-surface-container-low/75 backdrop-blur-xl border border-white/10 p-5 flex flex-col gap-3.5">
+          <label class="w-full flex flex-col gap-1.5">
+            <span class="sr-only">พิมพ์หรือส่งคำสั่ง</span>
+            <div id="searchInputWrap" class="relative flex items-center w-full rounded-md bg-dark-surface-container-lowest/75 border border-dark-secondary/65 shadow-[0_0_14px_rgba(227,242,18,0.22)] focus-within:border-dark-secondary focus-within:shadow-[0_0_20px_rgba(227,242,18,0.42)] transition-[border-color,box-shadow] duration-state-change">
+              <span class="material-symbols-outlined text-[20px] opacity-55 pl-3.5" aria-hidden="true">search</span>
+              <input id="queryInput" name="query" type="search" autocomplete="off" placeholder="พิมพ์ชื่อเพลงหรือคำสั่ง…" class="w-full bg-transparent border-0 py-3 px-3 text-body-md font-body text-dark-on-surface placeholder:opacity-45 focus:ring-0" />
+            </div>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="playTop()" type="button" class="inline-flex items-center justify-center gap-1.5 h-12 px-4 rounded-full bg-dark-primary-container text-dark-surface-container-lowest font-label text-label-lg transition-transform duration-state-change hover:opacity-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+              <span>เล่นทันที</span>
+            </button>
+            <button onclick="searchList()" type="button" class="inline-flex items-center justify-center gap-1.5 h-12 px-4 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface font-label text-label-lg transition-transform duration-state-change hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">manage_search</span>
+              <span>ค้นหาเพื่อเลือก</span>
+            </button>
+          </div>
+
+          <div id="resultsWrap" class="hidden flex-col gap-2 pt-2 border-t border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm opacity-65">ผลการค้นหา</span>
+              <span id="resultsCount" class="font-mono text-mono-sm tabular-nums opacity-65"></span>
+            </div>
+            <ul id="resultsList" class="flex flex-col gap-2"></ul>
+          </div>
+        </section>
+      </main>
+
+      <!-- Floating Dock Menu (Mobile App Nav) -->
+      <nav aria-label="เมนูหลักแอปมือถือ" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pb-[env(safe-area-inset-bottom)]">
+        <section id="mobileNav" class="uiverse-radio-nav bg-dark-surface-container-low/85 border border-white/15 shadow-[0_14px_36px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
+          <label title="หน้าหลัก" aria-label="หน้าหลัก" for="nav-home" class="uiverse-radio-label">
+            <input id="nav-home" name="nav-page" type="radio" value="home" checked />
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 20" height="20" width="21" aria-hidden="true">
+              <path fill="inherit" d="M18.9999 6.01002L12.4499 0.770018C11.1699 -0.249982 9.16988 -0.259982 7.89988 0.760018L1.34988 6.01002C0.409885 6.76002 -0.160115 8.26002 0.0398848 9.44002L1.29988 16.98C1.58988 18.67 3.15988 20 4.86988 20H15.4699C17.1599 20 18.7599 18.64 19.0499 16.97L20.3099 9.43002C20.4899 8.26002 19.9199 6.76002 18.9999 6.01002ZM10.9199 16C10.9199 16.41 10.5799 16.75 10.1699 16.75C9.75988 16.75 9.41988 16.41 9.41988 16V13C9.41988 12.59 9.75988 12.25 10.1699 12.25C10.5799 12.25 10.9199 12.59 10.9199 13V16Z" />
+            </svg>
+          </label>
+
+          <label title="ค้นหา" aria-label="ค้นหา" for="nav-search" class="uiverse-radio-label">
+            <input id="nav-search" name="nav-page" type="radio" value="search" />
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20" aria-hidden="true">
+              <path fill="inherit" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+          </label>
+
+          <button id="navPlayPauseBtn" onclick="ctrl('toggle')" type="button" title="เล่น / หยุด" aria-label="เล่นหรือหยุด" class="-mt-6 mx-1 w-14 h-14 rounded-full bg-dark-primary-container text-dark-surface-container-lowest border-4 border-dark-surface-container-lowest shadow-[0_0_24px_rgba(252,67,15,0.55)] inline-flex items-center justify-center shrink-0 transition-transform duration-state-change hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+            <span id="navPlayPauseIcon" class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+          </button>
+
+          <button onclick="ctrl('next')" type="button" title="ถัดไป" aria-label="เพลงถัดไป" class="uiverse-action-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20" aria-hidden="true">
+              <path fill="inherit" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg>
+          </button>
+
+          <button id="navVoiceBtn" type="button" title="สั่งงานด้วยเสียง" aria-label="สั่งงานด้วยเสียง" aria-pressed="false" class="uiverse-action-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="20" width="20" aria-hidden="true">
+              <path fill="inherit" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z" />
+            </svg>
+          </button>
+        </section>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-20 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-4 py-2.5 rounded-full bg-dark-surface-container-high border border-white/15 text-body-sm text-dark-on-surface shadow-xl transition-[opacity,transform] duration-200 max-w-[90vw] text-center"></div>
+
+  <!-- Modal 1: Playlist & Queue Management -->
+  <div id="playlistModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-labelledby="plModalTitle">
+    <section data-glass-card class="modal-panel w-full max-w-md max-h-[86dvh] overflow-y-auto rounded-xl bg-dark-surface-container-low/95 backdrop-blur-2xl border border-dark-primary/25 shadow-[0_0_32px_rgba(252,67,15,0.16)] p-5 flex flex-col gap-4">
+      <div class="flex justify-center -mt-1" aria-hidden="true">
+        <div class="w-10 h-1 rounded-full bg-white/20"></div>
+      </div>
+
+      <header class="flex items-center justify-between gap-2">
+        <div class="flex flex-col gap-0.5 min-w-0">
+          <h2 id="plModalTitle" class="font-headline text-headline-md text-dark-on-surface truncate">คิวเพลงและเพลย์ลิสต์</h2>
+          <span id="plCountSub" class="font-body text-body-sm opacity-65">0 เพลงในเพลย์ลิสต์</span>
+        </div>
+        <button id="closePlaylistBtn" type="button" aria-label="ปิดหน้าต่างเพลย์ลิสต์" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface hover:bg-dark-surface-bright active:scale-95">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Playlist Selector Tabs + Clear -->
+      <div class="flex items-center justify-between gap-2">
+        <div id="plTabs" class="flex gap-1.5 overflow-x-auto pb-1 flex-1"></div>
+        <button id="clearPlBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/5 border border-white/10 font-label text-label-sm opacity-75 hover:text-dark-error shrink-0">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">clear_all</span>
+          <span>ล้าง</span>
+        </button>
+      </div>
+
+      <!-- Create Playlist -->
+      <div class="flex gap-2">
+        <input id="newPlName" type="text" autocomplete="off" placeholder="ชื่อเพลย์ลิสต์ใหม่…" class="flex-1 rounded-md bg-dark-surface-container-lowest/75 border border-white/10 px-3 py-2 text-body-md text-dark-on-surface placeholder:opacity-45" />
+        <button id="createPlBtn" type="button" class="inline-flex items-center gap-1 px-4 rounded-full bg-dark-primary-container text-dark-surface-container-lowest font-label text-label-lg active:scale-95 shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span>สร้าง</span>
+        </button>
+      </div>
+
+      <!-- Add Current Song + Delete Playlist -->
+      <div class="flex gap-2">
+        <button id="addCurrentPlBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 h-11 px-4 rounded-full bg-dark-primary-container text-dark-surface-container-lowest font-label text-label-lg active:scale-95">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">playlist_add</span>
+          <span>เพิ่มเพลงที่กำลังเล่น</span>
+        </button>
+        <button id="deletePlBtn" type="button" aria-label="ลบเพลย์ลิสต์นี้" title="ลบเพลย์ลิสต์นี้" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-error-container/30 border border-dark-error/30 text-dark-error active:scale-95 shrink-0">
+          <span class="material-symbols-outlined text-[19px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <!-- Reorderable Track List -->
+      <ul id="plItemsList" class="flex flex-col gap-2"></ul>
+    </section>
+  </div>
+
+  <!-- Modal 2: Settings & Preferences -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-labelledby="cfgModalTitle">
+    <section data-glass-card class="modal-panel w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-xl bg-dark-surface-container-low/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-5 flex flex-col gap-4">
+      <div class="flex justify-center -mt-1" aria-hidden="true">
+        <div class="w-10 h-1 rounded-full bg-white/20"></div>
+      </div>
+
+      <header class="flex items-center justify-between gap-2">
+        <h2 id="cfgModalTitle" class="font-headline text-headline-md text-dark-on-surface">การตั้งค่าและค่ากำหนด</h2>
+        <div class="flex items-center gap-1.5">
+          <button id="qrBtn" type="button" popovertarget="qrPopover" aria-label="แสดง QR Code เปิดบนมือถือ" title="QR Code Open Mobile" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-secondary hover:bg-dark-surface-bright active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_2</span>
+          </button>
+          <button id="closeSettingsBtn" type="button" aria-label="ปิดการตั้งค่า" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-high/80 border border-white/10 text-dark-on-surface hover:bg-dark-surface-bright active:scale-95">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Seek Interval -->
+      <div class="rounded-lg bg-white/5 border border-white/10 p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm opacity-75">ระยะเวลาการกรอวิดีโอ</span>
+          <span id="cfgSeekReadout" class="font-mono text-mono-sm tabular-nums text-dark-primary">10s</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-seek-opt="5" class="min-h-[40px] rounded-md bg-white/5 border border-white/10 font-mono text-mono-sm tabular-nums">5s</button>
+          <button type="button" data-seek-opt="10" class="min-h-[40px] rounded-md bg-dark-primary-container/20 border border-dark-primary/50 text-dark-secondary font-mono text-mono-sm tabular-nums">10s</button>
+          <button type="button" data-seek-opt="15" class="min-h-[40px] rounded-md bg-white/5 border border-white/10 font-mono text-mono-sm tabular-nums">15s</button>
+        </div>
+      </div>
+
+      <!-- Automation Toggles -->
+      <div class="rounded-lg bg-white/5 border border-white/10 p-3.5 flex flex-col gap-3">
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md">ข้ามโฆษณาอัตโนมัติ (Auto-Skip Ad)</span>
+            <span class="font-body text-body-sm opacity-60">กดข้ามโฆษณา YouTube ทันทีเมื่อปุ่มปรากฏ</span>
+          </div>
+          <input id="cfgAutoSkipAd" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md">เปิดหน้าจอมือถือค้างไว้</span>
+            <span class="font-body text-body-sm opacity-60">ป้องกันหน้าจอดับขณะใช้งานรีโมท (Wake Lock)</span>
+          </div>
+          <input id="cfgWakeLock" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md">ฟังคำสั่งต่อเนื่อง (Continuous)</span>
+            <span class="font-body text-body-sm opacity-60">เปิดไมค์รับคำสั่งถัดไปอัตโนมัติ</span>
+          </div>
+          <input id="cfgContinuous" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md">Auto-Duck ลดเสียงเพลงขณะพูด</span>
+            <span class="font-body text-body-sm opacity-60">หรี่เสียงเพลงบน Brave อัตโนมัติตอนกดไมค์</span>
+          </div>
+          <input id="cfgAutoDuck" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+        </label>
+
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-between font-body text-body-sm opacity-75">
+            <span>ระดับเสียงเพลงระหว่างพูด</span>
+            <span id="cfgDuckVolLabel" class="font-mono tabular-nums">8%</span>
+          </div>
+          <input id="cfgDuckVol" type="range" min="0" max="50" step="1" value="8" class="w-full accent-[#FC430F]" />
+        </div>
+      </div>
+
+      <!-- TTS Settings -->
+      <div class="rounded-lg bg-white/5 border border-white/10 p-3.5 flex flex-col gap-3">
+        <label class="flex items-center justify-between gap-3 cursor-pointer">
+          <div class="flex flex-col">
+            <span class="font-body text-body-md">TTS ตอบกลับด้วยเสียง</span>
+            <span class="font-body text-body-sm opacity-60">อ่านคำยืนยันเป็นภาษาไทยหลังสั่งงาน</span>
+          </div>
+          <input id="cfgTtsEnabled" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+        </label>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cfgTtsEngine" class="font-label text-label-sm opacity-75">โมเดลเสียง TTS</label>
+          <select id="cfgTtsEngine" class="gp-select w-full rounded-md border border-white/10 px-3 py-2 text-body-md">
+            <option value="auto">อัตโนมัติ (Edge-TTS หลัก + Facebook MMS สำรอง)</option>
+            <option value="edge">Edge-TTS เท่านั้น (เสียงธรรมชาติ)</option>
+            <option value="mms">Facebook MMS-TTS-THA (ออฟไลน์)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="cfgTtsVoice" class="font-label text-label-sm opacity-75">เสียงพูด (Edge-TTS)</label>
+          <select id="cfgTtsVoice" class="gp-select w-full rounded-md border border-white/10 px-3 py-2 text-body-md">
+            <option value="th-TH-NiwatNeural">Niwat (ผู้ชาย - ภาษาไทย)</option>
+            <option value="th-TH-PremwadeeNeural">Premwadee (ผู้หญิง - ภาษาไทย)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="testTtsBtn" type="button" class="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-dark-surface-container-high/80 border border-white/10 font-label text-label-lg active:scale-95">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>
+          <span>ทดสอบเสียง</span>
+        </button>
+        <button id="saveSettingsBtn" type="button" class="inline-flex items-center justify-center gap-1.5 h-11 rounded-full bg-dark-primary-container text-dark-surface-container-lowest font-label text-label-lg active:scale-95">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+          <span>บันทึก</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Popover Preview: QR Code Open Mobile -->
+  <div id="qrPopover" popover="auto" class="m-auto w-[min(90vw,320px)] rounded-xl bg-dark-surface-container-low/95 backdrop-blur-2xl border border-dark-secondary/35 shadow-[0_0_36px_rgba(227,242,18,0.18)] p-5 text-dark-on-surface">
+    <div class="flex flex-col items-center gap-3 text-center">
+      <div class="w-full flex items-center justify-between">
+        <span class="font-headline text-title-md text-dark-secondary">QR Code Open Mobile</span>
+        <button type="button" popovertarget="qrPopover" popovertargetaction="hide" aria-label="ปิด QR Code" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 active:scale-95">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div id="qrSvgWrap" class="w-56 h-56 rounded-lg bg-white p-3 flex items-center justify-center text-black font-body text-body-sm overflow-hidden">กำลังสร้าง…</div>
+      <p id="qrUrlText" class="font-mono text-mono-sm opacity-75 break-all"></p>
+      <button id="copyQrUrlBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 h-10 rounded-full bg-dark-primary-container text-dark-surface-container-lowest font-label text-label-sm active:scale-95">
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+        <span>คัดลอกลิงก์</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Theme management
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      $('themeToggleIcon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      $('themeToggleBtn').setAttribute('aria-pressed', String(isDark));
+      $('meta-theme-color').setAttribute('content', isDark ? '#131313' : '#FCF9F8');
+      try { localStorage.setItem('remote-theme', isDark ? 'dark' : 'light'); } catch {}
+    }
+    try {
+      const savedTheme = localStorage.getItem('remote-theme');
+      if (savedTheme === 'light') applyTheme(false);
+    } catch {}
+    $('themeToggleBtn').addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-4');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-4');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec <= 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    // App State & Settings
+    let state = {
+      ttsEnabled: true,
+      ttsEngine: 'auto',
+      ttsVoice: 'th-TH-NiwatNeural',
+      autoDuckEnabled: true,
+      autoDuckVolume: 8,
+      autoSkipAd: true,
+      seekSeconds: 10,
+      continuousMode: false,
+      keepScreenAwake: false,
+    };
+    let lastDuration = 0;
+    let wakeLockSentinel = null;
+
+    async function syncWakeLock(enabled) {
+      if (!('wakeLock' in navigator)) return;
+      try {
+        if (enabled && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+        } else if (!enabled && wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch {}
+    }
+
+    function renderSettingChips() {
+      $('cfgAutoSkipAd').checked = state.autoSkipAd;
+      $('cfgWakeLock').checked = state.keepScreenAwake;
+      $('cfgContinuous').checked = state.continuousMode;
+      $('cfgAutoDuck').checked = state.autoDuckEnabled;
+      $('cfgDuckVol').value = state.autoDuckVolume;
+      $('cfgDuckVolLabel').textContent = `${state.autoDuckVolume}%`;
+      $('cfgTtsEnabled').checked = state.ttsEnabled;
+      $('cfgTtsEngine').value = state.ttsEngine;
+      $('cfgTtsVoice').value = state.ttsVoice;
+      $('cfgSeekReadout').textContent = `${state.seekSeconds}s`;
+      $('seekBackBtn').setAttribute('aria-label', `ย้อนกลับ ${state.seekSeconds} วินาที`);
+      $('seekFwdBtn').setAttribute('aria-label', `ข้ามไปข้างหน้า ${state.seekSeconds} วินาที`);
+
+      document.querySelectorAll('[data-seek-opt]').forEach((btn) => {
+        const active = Number(btn.getAttribute('data-seek-opt')) === state.seekSeconds;
+        btn.classList.toggle('bg-dark-primary-container/20', active);
+        btn.classList.toggle('border-dark-primary/50', active);
+        btn.classList.toggle('text-dark-secondary', active);
+        btn.classList.toggle('bg-white/5', !active);
+        btn.classList.toggle('border-white/10', !active);
+      });
+    }
+
+    async function loadSettings() {
+      try {
+        const s = await api('/api/settings');
+        state = { ...state, ...s };
+        renderSettingChips();
+        syncWakeLock(state.keepScreenAwake);
+      } catch {}
+    }
+
+    async function saveSettings(patch) {
+      const s = await api('/api/settings', { method: 'POST', body: JSON.stringify(patch) });
+      state = { ...state, ...s };
+      renderSettingChips();
+      syncWakeLock(state.keepScreenAwake);
+      return state;
+    }
+
+    // Status polling
+    async function refreshStatus() {
+      try {
+        const s = await api('/api/status');
+        if (!s.braveConnected) {
+          $('connDot').className = 'w-2.5 h-2.5 rounded-full bg-dark-primary';
+          $('connBadge').title = 'ไม่พบ Brave';
+          $('connText').textContent = 'ไม่พบ Brave';
+          $('nowTitle').textContent = 'ยังไม่ได้เชื่อมต่อ Brave';
+          $('nowChannel').textContent = s.error || 'ตรวจสอบพอร์ต 9222';
+          return;
+        }
+        $('connDot').className = 'w-2.5 h-2.5 rounded-full bg-dark-tertiary shadow-[0_0_8px_#E3F212]';
+        $('connBadge').title = 'เชื่อมต่อแล้ว';
+        $('connText').textContent = 'เชื่อมต่อแล้ว';
+        $('nowTitle').textContent = s.videoTitle || 'YouTube';
+        $('nowChannel').textContent = s.channel || '';
+
+        const icon = s.paused ? 'play_arrow' : 'pause';
+        $('playPauseIcon').textContent = icon;
+        $('playPauseLabel').textContent = s.paused ? 'เล่น' : 'หยุด';
+        $('navPlayPauseIcon').textContent = icon;
+
+        $('volText').textContent = s.muted ? 'ปิดเสียง' : `${s.volume}%`;
+        $('volBar').style.width = `${s.muted ? 0 : s.volume}%`;
+        $('muteBtn').setAttribute('aria-pressed', String(!!s.muted));
+        $('muteBtn').classList.toggle('bg-dark-primary-container/20', !!s.muted);
+        $('muteBtn').classList.toggle('border-dark-primary/40', !!s.muted);
+        $('muteBtn').classList.toggle('text-dark-primary', !!s.muted);
+
+        lastDuration = s.duration || 0;
+        $('timeReadout').textContent = `${fmtTime(s.currentTime)} / ${fmtTime(s.duration)}`;
+        const pct = s.duration > 0 ? Math.min(100, Math.round((s.currentTime / s.duration) * 100)) : 0;
+        $('progressFill').style.width = `${pct}%`;
+        $('progressBar').setAttribute('aria-valuenow', String(pct));
+
+        const skipBtn = $('skipAdBtn');
+        const skipLabel = $('skipAdLabel');
+        if (s.canSkipAd) {
+          skipBtn.classList.add('animate-pulse', 'bg-dark-primary-container', 'text-dark-surface-container-lowest');
+          skipLabel.textContent = 'กดข้ามโฆษณา!';
+        } else if (s.adShowing) {
+          skipBtn.classList.remove('animate-pulse', 'bg-dark-primary-container', 'text-dark-surface-container-lowest');
+          skipLabel.textContent = 'กำลังเล่นโฆษณา…';
+        } else {
+          skipBtn.classList.remove('animate-pulse', 'bg-dark-primary-container', 'text-dark-surface-container-lowest');
+          skipLabel.textContent = 'ข้ามโฆษณา';
+        }
+      } catch {
+        $('connDot').className = 'w-2 h-2 rounded-full bg-dark-primary';
+        $('connText').textContent = 'ขาดการเชื่อมต่อ';
+      }
+    }
+
+    async function ctrl(action, value) {
+      try {
+        await api('/api/control', { method: 'POST', body: JSON.stringify({ action, value }) });
+        setTimeout(refreshStatus, 220);
+      } catch (err) {
+        showToast('สั่งงานไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    $('seekBackBtn').addEventListener('click', () => ctrl('seek', -state.seekSeconds));
+    $('seekFwdBtn').addEventListener('click', () => ctrl('seek', state.seekSeconds));
+    $('progressBar').addEventListener('click', (e) => {
+      if (!lastDuration) return;
+      const rect = $('progressBar').getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      ctrl('seekTo', Math.floor(ratio * lastDuration));
+    });
+
+    // Search & Results
+    function renderResults(items) {
+      const wrap = $('resultsWrap');
+      const list = $('resultsList');
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+      list.innerHTML = '';
+      if (!items?.length) {
+        $('resultsCount').textContent = '0 รายการ';
+        list.innerHTML = '<li class="font-body text-body-sm opacity-65">ไม่พบผลลัพธ์</li>';
+        return;
+      }
+      $('resultsCount').textContent = `${items.length} รายการ`;
+      for (const item of items) {
+        const li = document.createElement('li');
+        li.className = 'rounded-lg bg-white/5 border border-white/10 p-2.5 flex items-center gap-2.5';
+        li.innerHTML = `
+          <img src="${item.thumbnail}" alt="" width="96" height="54" loading="lazy" class="w-24 h-[54px] object-cover rounded-sm shrink-0 bg-black/40" />
+          <div class="flex flex-col min-w-0 flex-1">
+            <span class="res-title font-body text-body-md text-dark-on-surface line-clamp-2"></span>
+            <span class="res-sub font-body text-body-sm opacity-60 truncate"></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" class="play-res inline-flex items-center justify-center w-9 h-9 rounded-full bg-dark-primary-container text-dark-surface-container-lowest active:scale-95" aria-label="เล่นวิดีโอนี้">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+            </button>
+            <button type="button" class="add-res inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/5 border border-white/10 text-dark-on-surface hover:bg-white/10 active:scale-95" aria-label="เพิ่มเข้าเพลย์ลิสต์">
+              <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">playlist_add</span>
+            </button>
+          </div>
+        `;
+        li.querySelector('.res-title').textContent = item.title;
+        li.querySelector('.res-sub').textContent = [item.channel, item.duration].filter(Boolean).join(' • ');
+        li.querySelector('.play-res').onclick = async () => {
+          showToast(`กำลังเปิด "${item.title}"…`);
+          await api('/api/watch', { method: 'POST', body: JSON.stringify({ url: item.href }) });
+          setTimeout(refreshStatus, 500);
+        };
+        li.querySelector('.add-res').onclick = async (e) => {
+          const btn = e.currentTarget;
+          await api('/api/playlists/add', {
+            method: 'POST',
+            body: JSON.stringify({ playlistId: activePlaylistId, title: item.title, url: item.href, channel: item.channel }),
+          });
+          btn.querySelector('span').textContent = 'playlist_add_check';
+          showToast('เพิ่มเข้าเพลย์ลิสต์แล้วครับ');
+        };
+        list.appendChild(li);
+      }
+    }
+
+    async function quickPlay(q) {
+      $('queryInput').value = q;
+      await playTop();
+    }
+
+    async function playTop() {
+      const q = $('queryInput').value.trim();
+      if (!q) return showToast('กรุณาใส่ชื่อเพลง');
+      showToast(`กำลังเปิด “${q}”…`);
+      try {
+        const res = await api('/api/play', { method: 'POST', body: JSON.stringify({ query: q }) });
+        showToast(`กำลังเล่น: ${res.selected?.title || q}`);
+        setTimeout(refreshStatus, 500);
+      } catch (err) {
+        showToast('ผิดพลาด: ' + err.message);
+      }
+    }
+
+    async function searchList() {
+      const q = $('queryInput').value.trim();
+      if (!q) return showToast('กรุณาใส่คำค้นหา');
+      $('resultsWrap').classList.remove('hidden');
+      $('resultsWrap').classList.add('flex');
+      $('resultsCount').textContent = '…';
+      $('resultsList').innerHTML = '<li class="font-body text-body-sm opacity-65">กำลังค้นหา…</li>';
+      try {
+        const data = await api(`/api/search?q=${encodeURIComponent(q)}`);
+        renderResults(data.results);
+      } catch (err) {
+        $('resultsList').innerHTML = `<li class="font-body text-body-sm text-dark-error">ค้นหาไม่สำเร็จ: ${err.message}</li>`;
+      }
+    }
+
+    // TTS & Voice
+    let currentAudio = null;
+    async function speakReply(text) {
+      if (!state.ttsEnabled || !text) return;
+      try {
+        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, engine: state.ttsEngine, voice: state.ttsVoice }),
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          currentAudio = audio;
+          audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play();
+          return;
+        }
+      } catch {}
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'th-TH';
+          utter.rate = 1.05;
+          window.speechSynthesis.speak(utter);
+        } catch {}
+      }
+    }
+
+    let savedVolumeBeforeDuck = null;
+    let volumeChangedByVoice = false;
+    let listening = false;
+    let startingMic = false;
+    let userStoppedMic = false;
+    let rec = null;
+
+    function syncVoiceUI(active) {
+      $('micBtn').setAttribute('aria-pressed', String(active));
+      $('navVoiceBtn').setAttribute('aria-pressed', String(active));
+      $('navVoiceBtn').classList.toggle('voice-active', active);
+      $('navVoiceBtn').classList.toggle('animate-pulse', active);
+      $('micIcon').textContent = active ? 'stop' : 'mic';
+      $('micLabel').textContent = active ? 'กำลังฟัง… (แตะเพื่อหยุด)' : 'กดเพื่อสั่งด้วยเสียง';
+      if (!active && !startingMic) {
+        $('voiceSource').textContent = 'พร้อมฟัง';
+      }
+    }
+
+    function stopListening() {
+      userStoppedMic = true;
+      startingMic = false;
+      listening = false;
+      if (rec) {
+        try { rec.abort(); } catch { try { rec.stop(); } catch {} }
+        rec = null;
+      }
+      syncVoiceUI(false);
+      restoreAudio();
+    }
+
+    async function duckAudio() {
+      if (!state.autoDuckEnabled || savedVolumeBeforeDuck !== null) return;
+      try {
+        const s = await api('/api/status');
+        if (s.braveConnected && !s.muted && s.volume > state.autoDuckVolume) {
+          savedVolumeBeforeDuck = s.volume;
+          await api('/api/control', { method: 'POST', body: JSON.stringify({ action: 'setVolume', value: state.autoDuckVolume }) });
+          await new Promise((r) => setTimeout(r, 180));
+        }
+      } catch {}
+    }
+
+    async function restoreAudio() {
+      if (savedVolumeBeforeDuck === null) return;
+      const vol = savedVolumeBeforeDuck;
+      savedVolumeBeforeDuck = null;
+      if (volumeChangedByVoice) { volumeChangedByVoice = false; return; }
+      try {
+        await api('/api/control', { method: 'POST', body: JSON.stringify({ action: 'setVolume', value: vol }) });
+        setTimeout(refreshStatus, 200);
+      } catch {}
+    }
+
+    async function sendVoiceCommand(text) {
+      $('voiceTranscript').textContent = `“${text}”`;
+      $('voiceSource').textContent = 'กำลังวิเคราะห์…';
+      try {
+        const data = await api('/api/voice', { method: 'POST', body: JSON.stringify({ text }) });
+        const { parsed, result } = data;
+        if (['setVolume', 'volUp', 'volDown', 'mute'].includes(parsed.action)) volumeChangedByVoice = true;
+        $('voiceSource').textContent = `${parsed.source || 'rule'} • ${parsed.action}`;
+        if (parsed.action === 'search' && result?.results) {
+          renderResults(result.results);
+          const msg = parsed.reply || `พบ ${result.results.length} รายการสำหรับ “${parsed.query}”`;
+          showToast(msg);
+          speakReply(msg);
+        } else {
+          const msg = parsed.reply || `สั่งงาน: ${parsed.action}`;
+          showToast(msg);
+          speakReply(msg);
+        }
+        setTimeout(refreshStatus, 400);
+      } catch (err) {
+        $('voiceSource').textContent = 'ผิดพลาด';
+        showToast('สั่งงานไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    async function startListening() {
+      if (listening || startingMic) return;
+      if (!SpeechRec) return showToast('เบราว์เซอร์นี้ไม่รองรับ Web Speech API');
+      if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        return showToast('กรุณาเปิดผ่านลิงก์ HTTPS เพื่อใช้ไมค์บนมือถือ');
+      }
+      startingMic = true;
+      userStoppedMic = false;
+      volumeChangedByVoice = false;
+      $('voiceSource').textContent = 'กำลังเปิดไมค์…';
+      syncVoiceUI(true);
+
+      await duckAudio();
+      if (userStoppedMic) {
+        startingMic = false;
+        syncVoiceUI(false);
+        return;
+      }
+
+      const instance = new SpeechRec();
+      rec = instance;
+      instance.lang = 'th-TH';
+      instance.interimResults = true;
+      instance.maxAlternatives = 1;
+      instance.onstart = () => {
+        if (rec !== instance) return;
+        startingMic = false;
+        listening = true;
+        syncVoiceUI(true);
+        $('voiceSource').textContent = state.autoDuckEnabled ? 'กำลังฟัง (ลดเสียงแล้ว)' : 'กำลังฟัง';
+      };
+      instance.onend = () => {
+        if (rec !== instance) return;
+        rec = null;
+        startingMic = false;
+        listening = false;
+        syncVoiceUI(false);
+        if (state.continuousMode && !userStoppedMic) {
+          setTimeout(() => { if (state.continuousMode && !listening && !startingMic && !userStoppedMic) startListening(); }, 350);
+        } else {
+          restoreAudio();
+        }
+      };
+      instance.onerror = (e) => {
+        if (rec !== instance) return;
+        if (e.error !== 'no-speech' && e.error !== 'aborted') {
+          showToast('ไมค์ผิดพลาด: ' + e.error);
+          userStoppedMic = true;
+        }
+      };
+      instance.onresult = (e) => {
+        const res = e.results[e.results.length - 1];
+        const text = res?.[0]?.transcript || '';
+        if (!text) return;
+        $('voiceTranscript').textContent = `“${text}”`;
+        if (res.isFinal) {
+          $('queryInput').value = text;
+          sendVoiceCommand(text);
+        }
+      };
+      try {
+        instance.start();
+      } catch (err) {
+        rec = null;
+        startingMic = false;
+        listening = false;
+        syncVoiceUI(false);
+        restoreAudio();
+        showToast('เปิดไมค์ไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    function toggleVoice() {
+      if (listening || startingMic) {
+        stopListening();
+      } else {
+        startListening();
+      }
+    }
+
+    $('micBtn').addEventListener('click', toggleVoice);
+
+    // Bottom nav scroll + synced voice button
+    $('mobileNav').addEventListener('change', (e) => {
+      if (e.target.name !== 'nav-page') return;
+      if (e.target.value === 'search') {
+        $('searchSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => $('queryInput').focus(), 250);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    $('navVoiceBtn').addEventListener('click', toggleVoice);
+
+    // Modals helper
+    function openModal(el) {
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(el) {
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal($('playlistModal'));
+        closeModal($('settingsModal'));
+      }
+    });
+
+    // Playlist Modal
+    let playlistsData = [];
+    let activePlaylistId = 'fav';
+
+    function renderPlaylistModal() {
+      const tabsEl = $('plTabs');
+      const itemsEl = $('plItemsList');
+      tabsEl.innerHTML = '';
+      if (!playlistsData.some((p) => p.id === activePlaylistId) && playlistsData[0]) {
+        activePlaylistId = playlistsData[0].id;
+      }
+      for (const pl of playlistsData) {
+        const b = document.createElement('button');
+        const active = pl.id === activePlaylistId;
+        b.type = 'button';
+        b.className = `px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 ${active ? 'bg-dark-primary-container text-dark-surface-container-lowest' : 'bg-white/5 border border-white/10 text-dark-on-surface'}`;
+        b.textContent = `${pl.name} (${pl.items.length})`;
+        b.onclick = () => { activePlaylistId = pl.id; renderPlaylistModal(); };
+        tabsEl.appendChild(b);
+      }
+
+      const activePl = playlistsData.find((p) => p.id === activePlaylistId);
+      const count = activePl?.items?.length || 0;
+      $('plCountSub').textContent = `${count} เพลงในเพลย์ลิสต์`;
+      itemsEl.innerHTML = '';
+      if (!activePl || !count) {
+        itemsEl.innerHTML = '<li class="font-body text-body-sm opacity-65 py-2">ยังไม่มีเพลงในเพลย์ลิสต์นี้ กด “เพิ่มเพลงที่กำลังเล่น” ได้เลยครับ</li>';
+        return;
+      }
+
+      activePl.items.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'rounded-lg bg-white/5 border border-white/10 p-2.5 flex items-center justify-between gap-2';
+        li.innerHTML = `
+          <button type="button" class="pl-play flex items-center gap-2.5 min-w-0 flex-1 text-left">
+            <span class="material-symbols-outlined text-[18px] opacity-50 shrink-0" aria-hidden="true">drag_indicator</span>
+            <div class="flex flex-col min-w-0">
+              <span class="pl-title font-body text-body-md text-dark-on-surface truncate"></span>
+              <span class="pl-sub font-body text-body-sm opacity-60 truncate"></span>
+            </div>
+          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="pl-up w-8 h-8 rounded-full bg-white/5 border border-white/10 inline-flex items-center justify-center active:scale-95" aria-label="เลื่อนขึ้น">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard_arrow_up</span>
+            </button>
+            <button type="button" class="pl-down w-8 h-8 rounded-full bg-white/5 border border-white/10 inline-flex items-center justify-center active:scale-95" aria-label="เลื่อนลง">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">keyboard_arrow_down</span>
+            </button>
+            <button type="button" class="pl-del w-8 h-8 rounded-full bg-white/5 border border-white/10 text-dark-error inline-flex items-center justify-center active:scale-95" aria-label="ลบออกจากเพลย์ลิสต์">
+              <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        `;
+        li.querySelector('.pl-title').textContent = item.title;
+        li.querySelector('.pl-sub').textContent = item.channel || 'YouTube';
+        li.querySelector('.pl-play').onclick = async () => {
+          showToast(`กำลังเปิด “${item.title}”…`);
+          await api('/api/watch', { method: 'POST', body: JSON.stringify({ url: item.url }) });
+          closeModal($('playlistModal'));
+          setTimeout(refreshStatus, 500);
+        };
+        li.querySelector('.pl-up').onclick = async () => {
+          if (idx === 0) return;
+          const res = await api('/api/playlists/reorder', { method: 'POST', body: JSON.stringify({ playlistId: activePlaylistId, fromIndex: idx, toIndex: idx - 1 }) });
+          playlistsData = res.playlists;
+          renderPlaylistModal();
+        };
+        li.querySelector('.pl-down').onclick = async () => {
+          if (idx >= count - 1) return;
+          const res = await api('/api/playlists/reorder', { method: 'POST', body: JSON.stringify({ playlistId: activePlaylistId, fromIndex: idx, toIndex: idx + 1 }) });
+          playlistsData = res.playlists;
+          renderPlaylistModal();
+        };
+        li.querySelector('.pl-del').onclick = async () => {
+          const res = await api('/api/playlists/remove', { method: 'POST', body: JSON.stringify({ playlistId: activePlaylistId, index: idx }) });
+          playlistsData = res.playlists;
+          renderPlaylistModal();
+        };
+        itemsEl.appendChild(li);
+      });
+    }
+
+    async function loadPlaylists() {
+      const data = await api('/api/playlists');
+      playlistsData = data.playlists || [];
+      renderPlaylistModal();
+    }
+
+    $('playlistBtn').addEventListener('click', async () => {
+      openModal($('playlistModal'));
+      try { await loadPlaylists(); } catch (err) { showToast('โหลดเพลย์ลิสต์ไม่สำเร็จ: ' + err.message); }
+    });
+    $('closePlaylistBtn').addEventListener('click', () => closeModal($('playlistModal')));
+    $('playlistModal').addEventListener('click', (e) => { if (e.target === $('playlistModal')) closeModal($('playlistModal')); });
+
+    $('createPlBtn').addEventListener('click', async () => {
+      const name = $('newPlName').value.trim();
+      if (!name) return showToast('กรุณาใส่ชื่อเพลย์ลิสต์');
+      const res = await api('/api/playlists', { method: 'POST', body: JSON.stringify({ name }) });
+      $('newPlName').value = '';
+      playlistsData = res.playlists;
+      activePlaylistId = res.id;
+      renderPlaylistModal();
+      showToast(`สร้างเพลย์ลิสต์ “${name}” แล้วครับ`);
+    });
+    $('addCurrentPlBtn').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/playlists/add', { method: 'POST', body: JSON.stringify({ playlistId: activePlaylistId }) });
+        playlistsData = res.playlists;
+        renderPlaylistModal();
+        showToast('เพิ่มเพลงลงเพลย์ลิสต์แล้วครับ');
+      } catch (err) {
+        showToast('เพิ่มไม่สำเร็จ: ' + err.message);
+      }
+    });
+    $('clearPlBtn').addEventListener('click', async () => {
+      const res = await api('/api/playlists/clear', { method: 'POST', body: JSON.stringify({ playlistId: activePlaylistId }) });
+      playlistsData = res.playlists;
+      renderPlaylistModal();
+      showToast('ล้างรายการในเพลย์ลิสต์แล้วครับ');
+    });
+    $('deletePlBtn').addEventListener('click', async () => {
+      const res = await api(`/api/playlists?id=${encodeURIComponent(activePlaylistId)}`, { method: 'DELETE' });
+      playlistsData = res.playlists;
+      renderPlaylistModal();
+      showToast('ลบเพลย์ลิสต์แล้วครับ');
+    });
+
+    // Settings Modal
+    $('settingsBtn').addEventListener('click', () => { renderSettingChips(); openModal($('settingsModal')); });
+    $('closeSettingsBtn').addEventListener('click', () => closeModal($('settingsModal')));
+    $('settingsModal').addEventListener('click', (e) => { if (e.target === $('settingsModal')) closeModal($('settingsModal')); });
+    $('cfgDuckVol').addEventListener('input', (e) => { $('cfgDuckVolLabel').textContent = `${e.target.value}%`; });
+    document.querySelectorAll('[data-seek-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.seekSeconds = Number(btn.getAttribute('data-seek-opt'));
+        renderSettingChips();
+      });
+    });
+    $('testTtsBtn').addEventListener('click', async () => {
+      state.ttsEnabled = true;
+      state.ttsEngine = $('cfgTtsEngine').value;
+      state.ttsVoice = $('cfgTtsVoice').value;
+      await speakReply('ทดสอบเสียงตอบกลับภาษาไทยครับ');
+    });
+    $('saveSettingsBtn').addEventListener('click', async () => {
+      try {
+        await saveSettings({
+          autoSkipAd: $('cfgAutoSkipAd').checked,
+          keepScreenAwake: $('cfgWakeLock').checked,
+          continuousMode: $('cfgContinuous').checked,
+          autoDuckEnabled: $('cfgAutoDuck').checked,
+          autoDuckVolume: Number($('cfgDuckVol').value),
+          ttsEnabled: $('cfgTtsEnabled').checked,
+          ttsEngine: $('cfgTtsEngine').value,
+          ttsVoice: $('cfgTtsVoice').value,
+          seekSeconds: state.seekSeconds,
+        });
+        closeModal($('settingsModal'));
+        showToast('บันทึกการตั้งค่าแล้วครับ');
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + err.message);
+      }
+    });
+
+    // QR Code Popover Preview
+    let lastQrUrl = '';
+    $('qrBtn').addEventListener('click', async () => {
+      $('qrSvgWrap').textContent = 'กำลังสร้าง…';
+      $('qrUrlText').textContent = '';
+      try {
+        const origin = location.origin.includes('trycloudflare.com') ? location.origin : '';
+        const endpoint = origin ? `/api/qr?url=${encodeURIComponent(origin)}` : '/api/qr';
+        const data = await api(endpoint);
+        lastQrUrl = data.url;
+        $('qrSvgWrap').innerHTML = data.svg;
+        const svgEl = $('qrSvgWrap').querySelector('svg');
+        if (svgEl) {
+          if (!svgEl.getAttribute('viewBox')) {
+            const w = parseFloat(svgEl.getAttribute('width')) || 240;
+            const h = parseFloat(svgEl.getAttribute('height')) || 240;
+            svgEl.setAttribute('viewBox', `0 0 ${w} ${h}`);
+          }
+          svgEl.setAttribute('width', '100%');
+          svgEl.setAttribute('height', '100%');
+          svgEl.style.display = 'block';
+        }
+        $('qrUrlText').textContent = data.url;
+      } catch (err) {
+        $('qrSvgWrap').textContent = 'สร้าง QR ไม่สำเร็จ';
+        showToast('QR ผิดพลาด: ' + err.message);
+      }
+    });
+
+    $('copyQrUrlBtn').addEventListener('click', async () => {
+      if (!lastQrUrl) return;
+      try {
+        await navigator.clipboard.writeText(lastQrUrl);
+        showToast('คัดลอกลิงก์แล้วครับ');
+      } catch {
+        showToast(lastQrUrl);
+      }
+    });
+
+    $('queryInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') playTop(); });
+
+    loadSettings();
+    refreshStatus();
+    setInterval(refreshStatus, 2000);
+  </script>
+</body>
+</html>

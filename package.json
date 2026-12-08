@@ -1,0 +1,9 @@
+{
+  "name": "brave-yt-remote",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Responsive web remote to control YouTube on Brave via CDP",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

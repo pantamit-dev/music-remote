@@ -1,0 +1,70 @@
+services:
+  app:
+    build: .
+    container_name: music-remote-app
+    restart: unless-stopped
+    ports:
+      - "3456:3456"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - app_data:/app/data
+    environment:
+      - PORT=3456
+      - DATA_DIR=/app/data
+      - CDP_URL=${CDP_URL:-http://host.docker.internal:9222}
+      - OLLAMA_URL=http://ollama:11434
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
+      - TTS_URL=http://tts:3460
+      - PUBLIC_URL=${PUBLIC_URL:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    depends_on:
+      - tts
+      - ollama
+
+  tts:
+    build: ./tts-local
+    container_name: music-remote-tts
+    restart: unless-stopped
+    ports:
+      - "3460:3460"
+    volumes:
+      - ./tts-local/models:/app/models
+    environment:
+      - TTS_PORT=3460
+      - TTS_VOICE=${TTS_VOICE:-th-TH-NiwatNeural}
+      - MMS_MODEL_ID=facebook/mms-tts-tha
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3460/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: music-remote-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: music-remote-ollama-init
+    depends_on:
+      - ollama
+    entrypoint: ["/bin/sh", "-c", "sleep 3 && OLLAMA_HOST=http://ollama:11434 ollama pull ${OLLAMA_MODEL:-qwen2.5:3b}"]
+    restart: "no"
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: music-remote-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://app:3456
+    depends_on:
+      - app
+
+volumes:
+  app_data:
+  ollama_data:
