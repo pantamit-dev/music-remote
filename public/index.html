@@ -199,17 +199,19 @@
       --col-orange: #fc430f;
       --col-dark: #1c1b1b;
       --col-darkGray: #8a8385;
-      width: fit-content;
-      padding: 0 8px;
+      width: 100%;
+      padding: 6px 12px;
       display: flex;
       align-items: center;
-      justify-content: space-evenly;
-      gap: 2px;
+      justify-content: space-between;
+      gap: 4px;
       background-color: var(--col-dark);
-      border-radius: 30px;
+      border-radius: 9999px;
     }
     .uiverse-radio-label, .uiverse-action-btn {
-      padding: 10px 14px;
+      flex: 1;
+      min-height: 48px;
+      padding: 12px 0;
       transition: transform 200ms ease, opacity 200ms ease;
       display: inline-flex;
       flex-direction: column;
@@ -223,8 +225,8 @@
     .uiverse-radio-label > svg, .uiverse-action-btn > svg {
       transition: transform 300ms ease, fill 300ms ease;
       fill: var(--col-darkGray);
-      width: 16px;
-      height: 16px;
+      width: 22px;
+      height: 22px;
     }
     .uiverse-radio-label:hover:not(:has(input:checked)) > svg,
     .uiverse-action-btn:hover > svg {
@@ -247,7 +249,7 @@
       height: 2px;
       border-radius: 5px;
       position: relative;
-      top: 22px;
+      top: 28px;
       background: var(--col-orange);
       transition: width 200ms ease;
     }
@@ -256,8 +258,8 @@
       transform: scale(1.2) translateY(-3px);
     }
     .uiverse-radio-label:has(input:checked)::before {
-      width: 100%;
-      top: 25px;
+      width: 24px;
+      top: 31px;
     }
 
     /* From Uiverse.io by cn_9433 - https://uiverse.io/cn_9433/silly-goat-0
@@ -579,7 +581,7 @@
       </main>
 
       <!-- Floating Dock Menu (Mobile App Nav) -->
-      <nav aria-label="เมนูหลักแอปมือถือ" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="เมนูหลักแอปมือถือ" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-24px)] max-w-md pb-[env(safe-area-inset-bottom)]">
         <section id="mobileNav" class="uiverse-radio-nav bg-dark-surface-container-low/85 border border-white/15 shadow-[0_14px_36px_rgba(0,0,0,0.65)] backdrop-blur-2xl">
           <label title="หน้าหลัก" aria-label="หน้าหลัก" for="nav-home" class="uiverse-radio-label">
             <input id="nav-home" name="nav-page" type="radio" value="home" checked />
@@ -595,8 +597,8 @@
             </svg>
           </label>
 
-          <button id="navPlayPauseBtn" onclick="ctrl('toggle')" type="button" title="เล่น / หยุด" aria-label="เล่นหรือหยุด" class="-mt-6 mx-1 w-14 h-14 rounded-full bg-dark-primary-container text-dark-surface-container-lowest border-4 border-dark-surface-container-lowest shadow-[0_0_24px_rgba(252,67,15,0.55)] inline-flex items-center justify-center shrink-0 transition-transform duration-state-change hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
-            <span id="navPlayPauseIcon" class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
+          <button id="navPlayPauseBtn" onclick="ctrl('toggle')" type="button" title="เล่น / หยุด" aria-label="เล่นหรือหยุด" class="-mt-7 mx-1 w-16 h-16 rounded-full bg-dark-primary-container text-dark-surface-container-lowest border-4 border-dark-surface-container-lowest shadow-[0_0_24px_rgba(252,67,15,0.55)] inline-flex items-center justify-center shrink-0 transition-transform duration-state-change hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+            <span id="navPlayPauseIcon" class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">play_arrow</span>
           </button>
 
           <button onclick="ctrl('next')" type="button" title="ถัดไป" aria-label="เพลงถัดไป" class="uiverse-action-btn">
@@ -708,7 +710,7 @@
             <span class="font-body text-body-md">ข้ามโฆษณาอัตโนมัติ (Auto-Skip Ad)</span>
             <span class="font-body text-body-sm opacity-60">กดข้ามโฆษณา YouTube ทันทีเมื่อปุ่มปรากฏ</span>
           </div>
-          <input id="cfgAutoSkipAd" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+          <input id="cfgAutoSkipAd" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
         </label>
 
         <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
@@ -716,7 +718,7 @@
             <span class="font-body text-body-md">เปิดหน้าจอมือถือค้างไว้</span>
             <span class="font-body text-body-sm opacity-60">ป้องกันหน้าจอดับขณะใช้งานรีโมท (Wake Lock)</span>
           </div>
-          <input id="cfgWakeLock" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+          <input id="cfgWakeLock" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
         </label>
 
         <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
@@ -724,7 +726,7 @@
             <span class="font-body text-body-md">ฟังคำสั่งต่อเนื่อง (Continuous)</span>
             <span class="font-body text-body-sm opacity-60">เปิดไมค์รับคำสั่งถัดไปอัตโนมัติ</span>
           </div>
-          <input id="cfgContinuous" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+          <input id="cfgContinuous" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
         </label>
 
         <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
@@ -732,7 +734,7 @@
             <span class="font-body text-body-md">Auto-Duck ลดเสียงเพลงขณะพูด</span>
             <span class="font-body text-body-sm opacity-60">หรี่เสียงเพลงบน Brave อัตโนมัติตอนกดไมค์</span>
           </div>
-          <input id="cfgAutoDuck" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+          <input id="cfgAutoDuck" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
         </label>
 
         <div class="flex flex-col gap-1.5">
@@ -751,7 +753,7 @@
             <span class="font-body text-body-md">TTS ตอบกลับด้วยเสียง</span>
             <span class="font-body text-body-sm opacity-60">อ่านคำยืนยันเป็นภาษาไทยหลังสั่งงาน</span>
           </div>
-          <input id="cfgTtsEnabled" type="checkbox" class="rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
+          <input id="cfgTtsEnabled" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
         </label>
 
         <div class="flex flex-col gap-1.5">
