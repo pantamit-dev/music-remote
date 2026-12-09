@@ -1,0 +1,13 @@
+{
+  "install": "python3 -m pip install --no-input --extra-index-url https://download.pytorch.org/whl/cpu -r tts-local/requirements.txt",
+  "terminals": [
+    {
+      "name": "web",
+      "command": "node server.mjs"
+    },
+    {
+      "name": "tts",
+      "command": "python3 tts-local/tts_service.py"
+    }
+  ]
+}
