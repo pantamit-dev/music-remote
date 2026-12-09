@@ -6,11 +6,36 @@ Concise operational guide for AI agents working in this repository.
 - **UI, colors, typography, dark/light tokens:** Read `docs/design-system.md` before changing visual styles or layout in `public/index.html`.
 - **API contracts, Docker stack, and system requirements:** Read `docs/PROJECT_GUIDE.md` when modifying endpoints, env vars, or deployment files.
 
+## Deployment & Setup Protocol
+When asked to install, deploy, or set up this project on a machine, **always ask the user first** which deployment mode they prefer before starting containers:
+
+### Prerequisites & Common Install Commands (Windows)
+- **System tools (via `winget`):**
+  - Brave: `winget install Brave.Brave`
+  - Docker Desktop: `winget install Docker.DockerDesktop`
+  - Ollama (Hybrid/Local): `winget install Ollama.Ollama` → then `ollama pull qwen2.5:3b`
+  - Local-only runtimes (if running without Docker): `winget install OpenJS.NodeJS.LTS Python.Python.3.11 Cloudflare.cloudflared`
+- **Python libraries (Local TTS & QR, if running without Docker):** `python -m pip install -r tts-local/requirements.txt` (`edge-tts`, `segno`, `pyttsx3`; `torch`/`transformers`/`scipy` require Python 3.11 or Docker)
+- **Node.js libraries:** None required (`server.mjs` and `intent-parser.mjs` use Node 22+ built-ins only).
+
+1. **Hybrid Mode (Recommended for machines with a GPU):**
+   - Host runs **Brave** (`--remote-debugging-port=9222 --user-data-dir="...User Data Remote"`) and **Ollama** (`ollama serve` + `ollama pull qwen2.5:3b` on port `11434`).
+   - Docker Compose runs `app`, `tts`, and `tunnel` (`docker compose up -d --build`), with `app` connecting to `OLLAMA_URL=http://host.docker.internal:11434`.
+   - On Windows, users can launch everything in one click via `start-music-remote.bat`.
+2. **All-in-Docker Mode (Easiest on a clean machine without host Ollama):**
+   - Host runs **Brave** (`--remote-debugging-port=9222 --user-data-dir="...User Data Remote"`) and **Docker Desktop** only.
+   - Start full stack with `docker compose --profile docker-ollama up -d --build` (set `OLLAMA_URL=http://ollama:11434` in `.env`).
+   - Wait for `music-remote-ollama-init` to finish pulling `qwen2.5:3b` (`Exited (0)`).
+
+Completion criterion for either mode: `GET http://127.0.0.1:3456/api/status` returns `braveConnected: true`, `GET http://127.0.0.1:3456/api/qr` returns a `https://*.trycloudflare.com` URL with a `viewBox` SVG, and `POST /api/voice` succeeds against Ollama.
+
 ## Architecture & Invariants
 - **Zero-dependency Node.js backend (`server.mjs` + `intent-parser.mjs`):** Uses Node 22+ built-in `http`, `https`, `fetch`, and `WebSocket`. Keep it free of npm dependencies unless explicitly requested.
 - **Persistent state (`DATA_DIR`):** `config.json` and `playlists.json` live in `process.env.DATA_DIR || __dirname`. Preserve backward compatibility with local runs while Docker mounts `/app/data`.
 - **Brave CDP requirement:** Chromium 136+ ignores `--remote-debugging-port=9222` on the default `User Data` directory; always launch Brave with a dedicated `--user-data-dir`.
 - **Trust boundary:** `POST /api/watch` and `GET /api/qr` MUST validate `http:`/`https:` protocols via `new URL(...)` before navigating Brave or generating QR codes.
+- **Hybrid Docker Compose (`docker-compose.yml`):** Default `docker compose up -d` runs `app`, `tts`, and `tunnel` while connecting to Host GPU Ollama (`OLLAMA_URL=http://host.docker.internal:11434`). Use `--profile docker-ollama` only when running All-in-Docker on a host without Ollama. `start-music-remote.bat` automates Hybrid startup on Windows.
+- **Auto-updating Cloudflare URL:** `tunnel` exposes `--metrics 0.0.0.0:20241`, and `app` reads `TUNNEL_METRICS_URL=http://tunnel:20241/quicktunnel` in `getLatestTunnelUrl()` so `GET /api/qr` always reflects the latest `trycloudflare.com` hostname after tunnel restarts.
 - **QR SVG scaling (`tts-local/tts_service.py`):** Keep `omitsize=True` in `segno.save(..., kind="svg", omitsize=True)` so `<svg>` emits a `viewBox` and never clips inside `#qrSvgWrap`.
 - **Synced voice button (`public/index.html`):** `#navVoiceBtn` MUST remain a `<button type="button">` (never a `<label>` wrapping `<input type="radio">`, which double-fires `click` during async `duckAudio()`). Route both `#micBtn` and `#navVoiceBtn` through `toggleVoice()`, `syncVoiceUI()`, and the `startingMic` lock.
 - **Fixed header & dock:** `<header>` is `fixed top-3` (not `sticky`, which breaks under `overflow-x-hidden`) and `#mobileNav` is `fixed bottom-4`; keep `pt-20 pb-28` on the main container.

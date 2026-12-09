@@ -14,7 +14,24 @@ const HTTPS_PORT = Number(process.env.HTTPS_PORT || 3443);
 const CDP_BASE = process.env.CDP_URL || 'http://127.0.0.1:9222';
 const TTS_URL = process.env.TTS_URL || 'http://127.0.0.1:3460';
 const PUBLIC_URL = process.env.PUBLIC_URL || '';
+const TUNNEL_METRICS_URL = process.env.TUNNEL_METRICS_URL || '';
 const DATA_DIR = process.env.DATA_DIR || __dirname;
+
+async function getLatestTunnelUrl() {
+  if (!TUNNEL_METRICS_URL) return '';
+  try {
+    const res = await fetch(TUNNEL_METRICS_URL, { signal: AbortSignal.timeout(2000) });
+    if (!res.ok) return '';
+    const data = await res.json();
+    if (data && typeof data.hostname === 'string' && data.hostname.trim()) {
+      const host = data.hostname.trim().replace(/^https?:\/\//i, '');
+      return `https://${host}`;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 const PLAYLISTS_PATH = path.join(DATA_DIR, 'playlists.json');
 
@@ -615,9 +632,10 @@ async function handleRequest(req, res) {
 
     if (req.method === 'GET' && pathname === '/api/qr') {
       const requested = urlObj.searchParams.get('url')?.trim();
+      const tunnelUrl = await getLatestTunnelUrl();
       const fwdHost = req.headers['x-forwarded-host'];
       const lanIp = getLanIps()[0] || '127.0.0.1';
-      let targetUrl = requested || PUBLIC_URL || (fwdHost ? `https://${fwdHost}` : `http://${lanIp}:${PORT}`);
+      let targetUrl = requested || tunnelUrl || PUBLIC_URL || (fwdHost ? `https://${fwdHost}` : `http://${lanIp}:${PORT}`);
       let parsedTarget;
       try {
         parsedTarget = new URL(targetUrl);

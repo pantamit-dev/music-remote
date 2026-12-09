@@ -49,13 +49,14 @@ flowchart LR
   --user-data-dir="$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data Remote"
 ```
 
-### ขั้นตอนที่ 2A: รันด้วย Docker Compose
+### ขั้นตอนที่ 2A: รันด้วย Docker Compose (เลือกได้ 2 โหมด)
+- **โหมด Hybrid (แนะนำ — เร็วสุดด้วย GPU บนเครื่อง):** ดับเบิลคลิก `start-music-remote.bat` หรือรัน `docker compose up -d` (ชี้ `OLLAMA_URL=http://host.docker.internal:11434` ไปยัง Host Ollama)
+- **โหมด All-in-Docker (เครื่องเปล่า ไม่ต้องลง Ollama):**
 ```bash
 cp .env.example .env
-docker compose up -d --build
+docker compose --profile docker-ollama up -d --build
 ```
-- ดูลิงก์ HTTPS สำหรับมือถือ: `docker logs music-remote-tunnel` (จะได้ลิงก์ `https://xxxx.trycloudflare.com`)
-- เปิดหน้าเว็บบน PC: `http://localhost:3456`
+- **ลิงก์ HTTPS มือถืออัตโนมัติ:** `music-remote-tunnel` เปิด `--metrics 0.0.0.0:20241` ให้ `server.mjs` อ่านผ่าน `TUNNEL_METRICS_URL=http://tunnel:20241/quicktunnel` ทำให้ปุ่ม **⚙️ ตั้งค่า → QR Code** บน `http://localhost:3456` อัปเดตเป็นลิงก์ Cloudflare ล่าสุดอัตโนมัติหลังรีสตาร์ททุกครั้ง
 - ข้อมูล `config.json` และ `playlists.json` ถูกเก็บถาวรใน Docker volume `app_data`
 
 ### ขั้นตอนที่ 2B: รันแบบ Local บนเครื่อง

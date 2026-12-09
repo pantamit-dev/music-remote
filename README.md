@@ -19,12 +19,17 @@
   --user-data-dir="$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data Remote"
 ```
 
-### 2. รันด้วย Docker Compose (แนะนำสำหรับย้ายเครื่อง)
+### 2. รันด้วย Docker Compose (เลือกได้ 2 โหมด)
+
+**โหมด A: Hybrid Mode (แนะนำ — ใช้ GPU บนเครื่องเต็มความเร็ว + Docker)**
+- ดับเบิลคลิก **[start-music-remote.bat](start-music-remote.bat)** ไฟล์เดียว ระบบจะเปิด Brave (`9222`), เช็ค Host Ollama GPU (`11434`), รอ Docker Desktop และรัน `docker compose up -d` (`app`, `tts`, `tunnel`) พร้อมแสดงลิงก์ Cloudflare ล่าสุดอัตโนมัติ
+
+**โหมด B: All-in-Docker Mode (ติดตั้งง่ายสุดบนเครื่องเปล่า ไม่ต้องลง Ollama บนเครื่อง)**
 ```bash
 cp .env.example .env
-docker compose up -d --build
-docker logs -f music-remote-tunnel   # ดูลิงก์ https://*.trycloudflare.com สำหรับมือถือ
+docker compose --profile docker-ollama up -d --build
 ```
+- ลิงก์ HTTPS มือถือ (`https://*.trycloudflare.com`) จะอัปเดตอัตโนมัติในปุ่ม **⚙️ ตั้งค่า → QR Code** บน `http://localhost:3456` ทุกครั้งที่รีสตาร์ท (ดึงจาก `cloudflared --metrics` อัตโนมัติ)
 
 ### 3. หรือรันตรงบนเครื่อง (Local)
 ```powershell
