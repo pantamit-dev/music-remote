@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import dns from 'node:dns/promises';
 import { fileURLToPath } from 'node:url';
 import { parseVoiceCommand } from './intent-parser.mjs';
 
@@ -129,22 +130,36 @@ class CDPClient {
   }
 }
 
-async function getYouTubeTab(createIfMissing = true) {
-  const res = await fetch(`${CDP_BASE}/json/list`);
+async function resolveCdpBase() {
+  const u = new URL(CDP_BASE);
+  // Chromium CDP rejects non-IP/non-localhost Host headers (e.g. host.docker.internal)
+  if (!/^(localhost|\d+\.\d+\.\d+\.\d+)$/.test(u.hostname)) {
+    const { address } = await dns.lookup(u.hostname, { family: 4 });
+    u.hostname = address;
+  }
+  return u.origin;
+}
+
+async function getYouTubeTab(createIfMissing = true, cdpBase = null) {
+  const base = cdpBase || (await resolveCdpBase());
+  const res = await fetch(`${base}/json/list`);
   const targets = await res.json();
   let tab = targets.find((t) => t.type === 'page' && t.url.includes('youtube.com'));
   if (!tab) tab = targets.find((t) => t.type === 'page');
   if (!tab && createIfMissing) {
-    const newRes = await fetch(`${CDP_BASE}/json/new?https://www.youtube.com`, { method: 'PUT' });
+    const newRes = await fetch(`${base}/json/new?https://www.youtube.com`, { method: 'PUT' });
     tab = await newRes.json();
   }
   return tab;
 }
 
 async function withYouTubeCDP(fn, createIfMissing = true) {
-  const tab = await getYouTubeTab(createIfMissing);
+  const cdpBase = await resolveCdpBase();
+  const tab = await getYouTubeTab(createIfMissing, cdpBase);
   if (!tab) throw new Error('No Brave tab found');
-  const cdp = new CDPClient(tab.webSocketDebuggerUrl);
+  const wsUrl = new URL(tab.webSocketDebuggerUrl);
+  wsUrl.host = new URL(cdpBase).host;
+  const cdp = new CDPClient(wsUrl.href);
   await cdp.connect();
   try {
     return await fn(cdp, tab);
@@ -190,41 +205,39 @@ async function getStatus() {
 }
 
 async function searchYouTube(query) {
-  return await withYouTubeCDP(async (cdp) => {
-    await cdp.send('Page.enable');
-    await cdp.send('Runtime.enable');
-    const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
-    await cdp.send('Page.navigate', { url: searchUrl });
-
-    for (let i = 0; i < 25; i++) {
-      await sleep(400);
-      const items = await cdp.eval(`(() => {
-        const renderers = Array.from(document.querySelectorAll('ytd-video-renderer'));
-        if (!renderers.length) return null;
-        return renderers.slice(0, 8).map(r => {
-          const a = r.querySelector('a#video-title');
-          const ch = r.querySelector('#channel-name a, #text.ytd-channel-name');
-          const dur = r.querySelector('ytd-thumbnail-overlay-time-status-renderer #text, badge-shape .badge-shape-wiz__text');
-          const img = r.querySelector('ytd-thumbnail img');
-          const href = a?.href || '';
-          const match = href.match(/[?&]v=([^&]+)/);
-          const videoId = match ? match[1] : '';
-          return {
-            title: (a?.getAttribute('title') || a?.textContent || '').trim(),
-            href,
-            videoId,
-            channel: ch?.textContent?.trim() || '',
-            duration: dur?.textContent?.trim() || '',
-            thumbnail: videoId ? \`https://i.ytimg.com/vi/\${videoId}/hqdefault.jpg\` : (img?.src || ''),
-          };
-        }).filter(x => x.title && x.href && !x.href.includes('/shorts/'));
-      })()`);
-      if (items && items.length > 0) {
-        return { query, results: items };
-      }
-    }
-    return { query, results: [] };
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+  const res = await fetch(searchUrl, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      'Accept-Language': 'th,en;q=0.9',
+    },
   });
+  if (!res.ok) throw new Error(`YouTube search HTTP ${res.status}`);
+  const html = await res.text();
+  const match = html.match(/var ytInitialData = (\{.+?\});<\/script>/);
+  if (!match) return { query, results: [] };
+  const data = JSON.parse(match[1]);
+  const sections = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents || [];
+  const results = [];
+  for (const sec of sections) {
+    for (const entry of sec?.itemSectionRenderer?.contents || []) {
+      const v = entry?.videoRenderer;
+      if (!v?.videoId) continue;
+      const title = (v.title?.runs?.map((r) => r.text).join('') || v.title?.simpleText || '').trim();
+      if (!title) continue;
+      results.push({
+        title,
+        href: `https://www.youtube.com/watch?v=${v.videoId}`,
+        videoId: v.videoId,
+        channel: (v.ownerText?.runs?.[0]?.text || v.longBylineText?.runs?.[0]?.text || '').trim(),
+        duration: (v.lengthText?.simpleText || '').trim(),
+        thumbnail: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+      });
+      if (results.length >= 8) break;
+    }
+    if (results.length >= 8) break;
+  }
+  return { query, results };
 }
 
 async function playSearchTop(query) {
