@@ -4,7 +4,8 @@ param(
 
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent $ScriptDir
 Set-Location $Root
 
 function Show-StepProgress {
@@ -88,7 +89,7 @@ if (-not (Test-Path $braveExe)) {
 Show-StepProgress -Percent 15 -Status "Starting Brave Remote Debugging (port 9222)..."
 if (-not (Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction SilentlyContinue)) {
   if (Test-Path $braveExe) {
-    Start-Process $braveExe -ArgumentList '--remote-debugging-port=9222', "--user-data-dir=`"$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data Remote`""
+    Start-Process $braveExe -ArgumentList '--remote-debugging-port=9222', "--user-data-dir=`"$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\User Data Remote`"", '--autoplay-policy=no-user-gesture-required', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion', 'https://www.youtube.com'
   }
 }
 Show-StepProgress -Percent 20 -Status "Brave ready."

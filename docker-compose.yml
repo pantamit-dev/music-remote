@@ -15,6 +15,7 @@ services:
       - PORT=3456
       - DATA_DIR=/app/data
       - CDP_URL=${CDP_URL:-http://host.docker.internal:9222}
+      - BRAVE_WINDOW_HELPER_URL=${BRAVE_WINDOW_HELPER_URL:-http://host.docker.internal:9223}
       - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen2.5:3b}
       - TTS_URL=http://tts:3460

@@ -12,6 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3456);
 const HTTPS_PORT = Number(process.env.HTTPS_PORT || 3443);
 const CDP_BASE = process.env.CDP_URL || 'http://127.0.0.1:9222';
+const BRAVE_WINDOW_HELPER_URL = process.env.BRAVE_WINDOW_HELPER_URL || 'http://127.0.0.1:9223';
 const TTS_URL = process.env.TTS_URL || 'http://127.0.0.1:3460';
 const PUBLIC_URL = process.env.PUBLIC_URL || '';
 const TUNNEL_METRICS_URL = process.env.TUNNEL_METRICS_URL || '';
@@ -59,6 +60,10 @@ const DEFAULT_SETTINGS = {
   autoDuckEnabled: true,
   autoDuckVolume: 8,
   autoSkipAd: true,
+  showBraveWindow: false,
+  pttEnabled: true,
+  pttMode: 'hold',
+  pttHotkey: 'F9',
   seekSeconds: 10,
   continuousMode: false,
   keepScreenAwake: false,
@@ -89,6 +94,12 @@ async function saveSettings(patch) {
       ? Math.max(0, Math.min(50, Math.round(Number(patch.autoDuckVolume))))
       : current.autoDuckVolume,
     autoSkipAd: typeof patch.autoSkipAd === 'boolean' ? patch.autoSkipAd : current.autoSkipAd,
+    showBraveWindow: typeof patch.showBraveWindow === 'boolean' ? patch.showBraveWindow : current.showBraveWindow,
+    pttEnabled: typeof patch.pttEnabled === 'boolean' ? patch.pttEnabled : current.pttEnabled,
+    pttMode: ['hold', 'toggle'].includes(patch.pttMode) ? patch.pttMode : current.pttMode,
+    pttHotkey: typeof patch.pttHotkey === 'string' && /^[A-Za-z0-9+]{1,32}$/.test(patch.pttHotkey.trim())
+      ? patch.pttHotkey.trim()
+      : current.pttHotkey,
     seekSeconds: [5, 10, 15, 20, 30].includes(Number(patch.seekSeconds)) ? Number(patch.seekSeconds) : current.seekSeconds,
     continuousMode: typeof patch.continuousMode === 'boolean' ? patch.continuousMode : current.continuousMode,
     keepScreenAwake: typeof patch.keepScreenAwake === 'boolean' ? patch.keepScreenAwake : current.keepScreenAwake,
@@ -100,6 +111,34 @@ async function saveSettings(patch) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const pttClients = new Set();
+
+function broadcastPttEvent(event) {
+  const line = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of pttClients) {
+    try {
+      res.write(line);
+    } catch {
+      pttClients.delete(res);
+    }
+  }
+}
+
+async function syncPttConfigToHelper(settings) {
+  try {
+    await fetch(`${BRAVE_WINDOW_HELPER_URL}/ptt-config`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        enabled: !!settings.pttEnabled,
+        hotkey: settings.pttHotkey || 'F9',
+      }),
+      signal: AbortSignal.timeout(1500),
+    });
+  } catch {
+    // Host helper is optional (only needed for Windows global hotkey)
+  }
+}
 
 class CDPClient {
   constructor(wsUrl) {
@@ -134,6 +173,7 @@ class CDPClient {
       expression,
       returnByValue: true,
       awaitPromise: true,
+      userGesture: true,
     });
     if (res.exceptionDetails) {
       throw new Error(res.exceptionDetails.text || 'Eval error');
@@ -190,10 +230,14 @@ async function getStatus() {
     return await withYouTubeCDP(async (cdp) => {
       const info = await cdp.eval(`(() => {
         const v = document.querySelector('video');
+        const mp = document.querySelector('#movie_player');
+        const pState = mp && typeof mp.getPlayerState === 'function' ? mp.getPlayerState() : null;
         const titleEl = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, #title h1 yt-formatted-string');
         const channelEl = document.querySelector('#owner #channel-name a');
         const adShowing = !!document.querySelector('.ad-showing, .ytp-ad-player-overlay');
         const skipBtn = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern');
+        const dur = v && Number.isFinite(v.duration) ? Math.floor(v.duration) : 0;
+        const isActuallyPlaying = !!(v && !v.paused && v.readyState >= 2 && dur > 0 && (pState === null || pState === 1));
         return {
           braveConnected: true,
           url: location.href,
@@ -201,9 +245,9 @@ async function getStatus() {
           videoTitle: titleEl?.textContent?.trim() || document.title.replace(/ - YouTube$/, ''),
           channel: channelEl?.textContent?.trim() || '',
           hasVideo: !!v,
-          paused: v ? v.paused : true,
+          paused: !isActuallyPlaying,
           currentTime: v ? Math.floor(v.currentTime || 0) : 0,
-          duration: v ? Math.floor(v.duration || 0) : 0,
+          duration: dur,
           volume: v ? Math.round((v.volume ?? 1) * 100) : 100,
           muted: v ? v.muted : false,
           playbackRate: v ? v.playbackRate : 1,
@@ -257,11 +301,72 @@ async function searchYouTube(query) {
   return { query, results };
 }
 
+async function setBraveWindowVisible(visible) {
+  // 1. Prefer Windows Host Window Helper (true SW_HIDE background / SW_RESTORE foreground)
+  try {
+    const helperRes = await fetch(`${BRAVE_WINDOW_HELPER_URL}/${visible ? 'show' : 'hide'}`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(2500),
+    });
+    if (helperRes.ok) {
+      const data = await helperRes.json();
+      if (data?.ok) return data;
+    }
+  } catch {
+    // Fallback to CDP window bounds if host helper is not running
+  }
+
+  // 2. Fallback: CDP Browser.setWindowBounds (minimized / normal)
+  const cdpBase = await resolveCdpBase();
+  const tab = await getYouTubeTab(false, cdpBase);
+  if (!tab) return { ok: false, error: 'No Brave tab found' };
+  const verRes = await fetch(`${cdpBase}/json/version`, { signal: AbortSignal.timeout(2500) });
+  if (!verRes.ok) throw new Error(`CDP version HTTP ${verRes.status}`);
+  const ver = await verRes.json();
+  if (!ver.webSocketDebuggerUrl) throw new Error('Missing browser webSocketDebuggerUrl');
+  const wsUrl = new URL(ver.webSocketDebuggerUrl);
+  wsUrl.host = new URL(cdpBase).host;
+  const cdp = new CDPClient(wsUrl.href);
+  await cdp.connect();
+  try {
+    const win = await cdp.send('Browser.getWindowForTarget', { targetId: tab.id });
+    const windowState = visible ? 'normal' : 'minimized';
+    await cdp.send('Browser.setWindowBounds', {
+      windowId: win.windowId,
+      bounds: { windowState },
+    });
+    if (visible) {
+      await cdp.send('Target.activateTarget', { targetId: tab.id }).catch(() => {});
+    }
+    return { ok: true, windowState };
+  } finally {
+    cdp.close();
+  }
+}
+
+const DISMISS_CONTENT_WARNING_JS = `(() => {
+  const scope = document.querySelector('yt-player-interstitial-renderer, yt-interstitial-view-model, yt-player-error-message-renderer, #error-screen');
+  if (!scope) return false;
+  const btns = Array.from(scope.querySelectorAll('a, button'));
+  const target = btns.find((b) => {
+    const label = ((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')).trim().toLowerCase();
+    return label.includes('ฉันเข้าใจและต้องการดำเนินการต่อ') || label.includes('i understand and wish to proceed') || label.includes('wish to proceed');
+  });
+  if (target && target.offsetParent !== null) {
+    target.click();
+    return true;
+  }
+  return false;
+})()`;
+
 async function playSearchTop(query) {
+  const settings = await loadSettings();
   return await withYouTubeCDP(async (cdp, tab) => {
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
-    await cdp.send('Target.activateTarget', { targetId: tab.id });
+    if (settings.showBraveWindow) {
+      await cdp.send('Target.activateTarget', { targetId: tab.id });
+    }
 
     const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
     await cdp.send('Page.navigate', { url: searchUrl });
@@ -282,13 +387,19 @@ async function playSearchTop(query) {
     }
     if (!clicked) throw new Error('No video result found');
 
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 20; i++) {
       await sleep(400);
       const ready = await cdp.eval(`(() => {
+        if (${DISMISS_CONTENT_WARNING_JS}) return false;
         const v = document.querySelector('video');
-        if (!v) return false;
-        if (v.paused) v.play().catch(() => {});
-        return location.href.includes('/watch') && !v.paused;
+        const mp = document.querySelector('#movie_player');
+        if (!v || !location.href.includes('/watch')) return false;
+        const pState = mp && typeof mp.getPlayerState === 'function' ? mp.getPlayerState() : null;
+        if (pState !== 1) {
+          if (mp && typeof mp.playVideo === 'function') mp.playVideo();
+          if (v.paused || v.readyState < 2) v.play().catch(() => {});
+        }
+        return v.readyState >= 2 && Number.isFinite(v.duration) && v.duration > 0 && !v.paused && (pState === null || pState === 1);
       })()`);
       if (ready) break;
     }
@@ -297,19 +408,28 @@ async function playSearchTop(query) {
 }
 
 async function watchUrl(url) {
+  const settings = await loadSettings();
   return await withYouTubeCDP(async (cdp, tab) => {
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
-    await cdp.send('Target.activateTarget', { targetId: tab.id });
+    if (settings.showBraveWindow) {
+      await cdp.send('Target.activateTarget', { targetId: tab.id });
+    }
     await cdp.send('Page.navigate', { url });
 
     for (let i = 0; i < 20; i++) {
       await sleep(400);
       const ok = await cdp.eval(`(() => {
+        if (${DISMISS_CONTENT_WARNING_JS}) return false;
         const v = document.querySelector('video');
+        const mp = document.querySelector('#movie_player');
         if (!v) return false;
-        if (v.paused) v.play().catch(() => {});
-        return !v.paused;
+        const pState = mp && typeof mp.getPlayerState === 'function' ? mp.getPlayerState() : null;
+        if (pState !== 1) {
+          if (mp && typeof mp.playVideo === 'function') mp.playVideo();
+          if (v.paused || v.readyState < 2) v.play().catch(() => {});
+        }
+        return v.readyState >= 2 && Number.isFinite(v.duration) && v.duration > 0 && !v.paused && (pState === null || pState === 1);
       })()`);
       if (ok) break;
     }
@@ -355,6 +475,9 @@ async function controlPlayer(action, value) {
         return { ok: true, fallback: 'history.back' };
       }
       if (action === 'skipAd') {
+        if (${DISMISS_CONTENT_WARNING_JS}) {
+          return { ok: true, dismissedWarning: true };
+        }
         const selectors = ['.ytp-skip-ad-button', '.ytp-ad-skip-button', '.ytp-ad-skip-button-modern', 'button[class*="skip"]'];
         for (const sel of selectors) {
           const btn = document.querySelector(sel);
@@ -367,25 +490,53 @@ async function controlPlayer(action, value) {
       }
       if (action === 'mute') {
         if (!v) return { ok: false };
-        v.muted = typeof val === 'boolean' ? val : !v.muted;
+        const mp = document.querySelector('#movie_player');
+        const nextMuted = typeof val === 'boolean' ? val : !v.muted;
+        v.muted = nextMuted;
+        if (mp) {
+          if (nextMuted && typeof mp.mute === 'function') mp.mute();
+          else if (!nextMuted && typeof mp.unMute === 'function') mp.unMute();
+        }
         return { ok: true, muted: v.muted };
       }
       if (action === 'volUp') {
         if (!v) return { ok: false };
+        const mp = document.querySelector('#movie_player');
+        const base = typeof val === 'number' && Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : Math.round(v.volume * 100);
+        const nextVol = Math.min(100, Math.round(base + 10));
         v.muted = false;
-        v.volume = Math.min(1, +(v.volume + 0.1).toFixed(2));
-        return { ok: true, volume: Math.round(v.volume * 100) };
+        v.volume = nextVol / 100;
+        if (mp) {
+          if (typeof mp.unMute === 'function') mp.unMute();
+          if (typeof mp.setVolume === 'function') mp.setVolume(nextVol);
+        }
+        return { ok: true, volume: nextVol };
       }
       if (action === 'volDown') {
         if (!v) return { ok: false };
-        v.volume = Math.max(0, +(v.volume - 0.1).toFixed(2));
-        return { ok: true, volume: Math.round(v.volume * 100) };
+        const mp = document.querySelector('#movie_player');
+        const base = typeof val === 'number' && Number.isFinite(val) ? Math.max(0, Math.min(100, val)) : Math.round(v.volume * 100);
+        const nextVol = Math.max(0, Math.round(base - 10));
+        v.muted = nextVol === 0;
+        v.volume = nextVol / 100;
+        if (mp) {
+          if (typeof mp.setVolume === 'function') mp.setVolume(nextVol);
+          if (nextVol === 0 && typeof mp.mute === 'function') mp.mute();
+        }
+        return { ok: true, volume: nextVol };
       }
       if (action === 'setVolume' && typeof val === 'number') {
         if (!v) return { ok: false };
-        v.muted = val === 0;
-        v.volume = Math.max(0, Math.min(1, val / 100));
-        return { ok: true, volume: Math.round(v.volume * 100) };
+        const mp = document.querySelector('#movie_player');
+        const nextVol = Math.max(0, Math.min(100, Math.round(val)));
+        v.muted = nextVol === 0;
+        v.volume = nextVol / 100;
+        if (mp) {
+          if (nextVol === 0 && typeof mp.mute === 'function') mp.mute();
+          else if (nextVol > 0 && typeof mp.unMute === 'function') mp.unMute();
+          if (typeof mp.setVolume === 'function') mp.setVolume(nextVol);
+        }
+        return { ok: true, volume: nextVol };
       }
       if (action === 'seek' && typeof val === 'number') {
         if (!v) return { ok: false };
@@ -417,15 +568,17 @@ async function controlPlayer(action, value) {
   }, false);
 }
 
-async function executeVoiceCommand(text) {
+async function executeVoiceCommand(text, baseVolume = null) {
   const parsed = await parseVoiceCommand(text);
   let result = null;
-  if (parsed.action === 'play' && parsed.query) {
+  if ((parsed.action === 'play' || parsed.action === 'search') && parsed.query) {
+    parsed.action = 'play';
     result = await playSearchTop(parsed.query);
-  } else if (parsed.action === 'search' && parsed.query) {
-    result = await searchYouTube(parsed.query);
   } else if (parsed.action === 'noop') {
     result = { ok: true };
+  } else if (parsed.action === 'volUp' || parsed.action === 'volDown') {
+    const base = typeof baseVolume === 'number' && Number.isFinite(baseVolume) ? baseVolume : null;
+    result = await controlPlayer(parsed.action, base);
   } else {
     result = await controlPlayer(parsed.action, parsed.value);
   }
@@ -522,7 +675,8 @@ async function handleRequest(req, res) {
       const body = await readJsonBody(req);
       const text = body.text?.trim();
       if (!text) return sendJson(res, 400, { error: 'Missing text' });
-      const out = await executeVoiceCommand(text);
+      const baseVolume = typeof body.baseVolume === 'number' && Number.isFinite(body.baseVolume) ? body.baseVolume : null;
+      const out = await executeVoiceCommand(text, baseVolume);
       sendJson(res, 200, out);
       return;
     }
@@ -663,7 +817,43 @@ async function handleRequest(req, res) {
     if (req.method === 'POST' && pathname === '/api/settings') {
       const body = await readJsonBody(req);
       const saved = await saveSettings(body);
+      if (typeof body.showBraveWindow === 'boolean') {
+        await setBraveWindowVisible(saved.showBraveWindow).catch(() => {});
+      }
+      if (typeof body.pttEnabled === 'boolean' || typeof body.pttHotkey === 'string') {
+        syncPttConfigToHelper(saved);
+      }
       sendJson(res, 200, saved);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/ptt/events') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+      });
+      res.write(`data: ${JSON.stringify({ type: 'connected' })}\n\n`);
+      pttClients.add(res);
+      const keepAlive = setInterval(() => {
+        try { res.write(': ping\n\n'); } catch { clearInterval(keepAlive); pttClients.delete(res); }
+      }, 20000);
+      req.on('close', () => {
+        clearInterval(keepAlive);
+        pttClients.delete(res);
+      });
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/ptt/signal') {
+      const body = await readJsonBody(req);
+      const type = body.type === 'down' || body.type === 'up' ? body.type : null;
+      if (!type) return sendJson(res, 400, { error: 'Invalid signal type' });
+      const settings = await loadSettings();
+      if (settings.pttEnabled) {
+        broadcastPttEvent({ type, hotkey: body.hotkey || settings.pttHotkey, source: 'global', ts: Date.now() });
+      }
+      sendJson(res, 200, { ok: true, clients: pttClients.size });
       return;
     }
 

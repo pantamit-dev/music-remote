@@ -137,22 +137,22 @@ export function parseRuleIntent(rawText) {
     return { action: 'prev', reply: pickReply(DJ_REPLIES.prev), source: 'rule', raw: text };
   }
 
-  // 4. Volume & Mute (including "เปิดวอลลุ่ม 50%", "ตั้งเสียง 75%")
-  const setVolMatch = text.match(/^(?:เปิด|ตั้ง|ปรับ)?\s*(?:วอลลุ่ม|วอลุ่ม|เสียง|volume)\s*(?:เป็น|ที่|สัก)?\s*(\d{1,3})\s*%?(?:\s*เปอร์เซ็นต์)?$/i);
+  // 4. Volume & Mute (including "เปิดวอลลุ่ม 50%", "ปรับเสียงเพลงเป็น 75%", "ปรับเพิ่มเสียงเพลงหน่อย")
+  const setVolMatch = text.match(/^(?:ช่วย)?(?:เปิด|ตั้ง|ปรับ)?\s*(?:วอลลุ่ม|วอลุ่ม|เสียง(?:เพลง)?|volume)\s*(?:เป็น|ที่|สัก|ไว้ที่)?\s*(\d{1,3})\s*%?(?:\s*เปอร์เซ็นต์)?(?:\s*(?:หน่อย|ที|ด้วย))?$/i);
   if (setVolMatch) {
     const vol = Math.max(0, Math.min(100, Number(setVolMatch[1])));
     return { action: 'setVolume', value: vol, reply: pickReply(DJ_REPLIES.setVolume, { vol }), source: 'rule', raw: text };
   }
-  if (/^(ปิดเสียง|เงียบ|mute)$/i.test(text)) {
+  if (/^(?:ช่วย)?(?:ปิดเสียง(?:เพลง)?|เงียบ|mute)(?:\s*(?:หน่อย|ที))?$/i.test(text)) {
     return { action: 'mute', value: true, reply: pickReply(DJ_REPLIES.muteOn), source: 'rule', raw: text };
   }
-  if (/^(เปิดเสียง|เลิกเงียบ|unmute)$/i.test(text)) {
+  if (/^(?:ช่วย)?(?:เปิดเสียง(?:เพลง)?|เลิกเงียบ|unmute)(?:\s*(?:หน่อย|ที))?$/i.test(text)) {
     return { action: 'mute', value: false, reply: pickReply(DJ_REPLIES.muteOff), source: 'rule', raw: text };
   }
-  if (/^(เพิ่มเสียง|เร่งเสียง|ดังขึ้น|ดังอีก|volume\s*up)(\s*(หน่อย|อีก))?$/i.test(text)) {
+  if (/^(?:ช่วย)?(?:ปรับ)?(?:เพิ่มเสียง|เร่งเสียง|ดังขึ้น|ดังอีก|volume\s*up)(?:\s*(?:เพลง|ขึ้น|อีก|หน่อย|ที|ด้วย))*$/i.test(text)) {
     return { action: 'volUp', reply: pickReply(DJ_REPLIES.volUp), source: 'rule', raw: text };
   }
-  if (/^(เบาเสียง|ลดเสียง|หรี่เสียง|เบาลง|volume\s*down)(\s*(หน่อย|อีก))?$/i.test(text)) {
+  if (/^(?:ช่วย)?(?:ปรับ)?(?:เบาเสียง|ลดเสียง|หรี่เสียง|เบาลง|volume\s*down)(?:\s*(?:เพลง|ลง|อีก|หน่อย|ที|ด้วย))*$/i.test(text)) {
     return { action: 'volDown', reply: pickReply(DJ_REPLIES.volDown), source: 'rule', raw: text };
   }
 
@@ -181,16 +181,10 @@ export function parseRuleIntent(rawText) {
     return { action: 'speed', value: spd, reply: pickReply(DJ_REPLIES.speed, { spd }), source: 'rule', raw: text };
   }
 
-  // 7. Search only (show list to pick) vs Search & Play immediately
-  const searchOnlyMatch = text.match(/^(?:ช่วย)?(?:ค้นหาเพลง|ค้นหา|หาเพลง|หา|ลิสต์เพลง|search(?:\s+for)?)\s+(.+)$/i);
-  if (searchOnlyMatch && !/(แล้วเล่นเลย|เล่นเลย|ทันที)$/i.test(text)) {
-    const query = searchOnlyMatch[1].trim();
-    return { action: 'search', query, reply: pickReply(DJ_REPLIES.search, { query }), source: 'rule', raw: text };
-  }
-
-  const playMatch = text.match(/^(?:ช่วย)?(?:เปิดเพลง|เล่นเพลง|อยากฟังเพลง|อยากฟัง|ขอเพลง|เปิด|เล่น|play|ค้นหา(?:เพลง)?\s+(.+?)\s*(?:แล้วเล่นเลย|เล่นเลย|ทันที))\s*(.+)?$/i);
+  // 7. Search & Play immediately for all voice song/search/switch commands
+  const playMatch = text.match(/^(?:ช่วย)?(?:ค้นหาเพลง|ค้นหา|หาเพลง|หา|เปลี่ยนเป็นเพลง|เปลี่ยนเพลงเป็น|เปลี่ยนไปเล่นเพลง|เปิดเพลง|เล่นเพลง|อยากฟังเพลง|อยากฟัง|ขอเพลง|เปิด|เล่น|play|search(?:\s+for)?)\s+(.+)$/i);
   if (playMatch) {
-    const query = (playMatch[1] || playMatch[2] || '').replace(/(แล้วเล่นเลย|เล่นเลย|ทันที|หน่อย|ที)$/i, '').trim();
+    const query = playMatch[1].replace(/(แล้วเล่นเลย|เล่นเลย|ทันที|ให้เลือกหน่อย|ให้เลือก|หน่อย|ที)$/i, '').trim();
     if (query) {
       return { action: 'play', query, reply: pickReply(DJ_REPLIES.play, { query }), source: 'rule', raw: text };
     }
@@ -201,14 +195,14 @@ export function parseRuleIntent(rawText) {
 
 const AI_SYSTEM_PROMPT = `You are a playful, cheeky Thai teen DJ YouTube remote assistant ("ดีเจวัยรุ่นขี้เล่น กวนๆ เป็นกันเอง").
 Convert the user's Thai/English voice utterance into ONE JSON object with:
-- "action": one of ["play", "search", "pause", "resume", "toggle", "next", "prev", "skipAd", "volUp", "volDown", "setVolume", "mute", "seek", "fullscreen", "captions", "speed"]
-- "query": string (required for "play" or "search" — turn mood/vibe requests into a concise YouTube search query)
+- "action": one of ["play", "pause", "resume", "toggle", "next", "prev", "skipAd", "volUp", "volDown", "setVolume", "mute", "seek", "fullscreen", "captions", "speed"]
+- "query": string (required for "play" — turn song/artist/search/mood requests into a concise YouTube search query to play immediately)
 - "value": number or boolean (for "setVolume" 0-100, "seek" seconds +/-, "mute" boolean, "speed" 0.25-2)
 - "reply": short, natural, playful/cheeky Thai teen DJ confirmation phrase (no emojis, spoken smoothly by TTS). Vary wording naturally using casual teen/DJ phrasing like "เดี๋ยวจัดให้ลูกพี่", "รอสักครู่ เดี๋ยวดีเจเปิดให้", "กำลังจัดให้ครับวัยรุ่น", "จัดไปแบบตึงๆ".
 
 Examples:
 - "อยากฟังอะไรชิลๆ ตอนฝนตก" -> {"action":"play","query":"เพลงชิลๆ ฟังตอนฝนตก","reply":"เดี๋ยวจัดให้ลูกพี่ รอสักครู่ ดีเจเปิดเพลงชิลๆ ตอนฝนตกให้เลย"}
-- "ค้นหาเพลงของ Bodyslam ให้เลือกหน่อย" -> {"action":"search","query":"Bodyslam","reply":"จัดให้ครับวัยรุ่น เดี๋ยวดีเจไปคุ้ยหาเพลง Bodyslam มาให้จิ้ม"}
+- "ค้นหาเพลงของ Bodyslam" -> {"action":"play","query":"Bodyslam","reply":"จัดให้ครับวัยรุ่น เดี๋ยวดีเจเปิดเพลง Bodyslam ให้ฟังเลย"}
 - "เสียงเบาไปหน่อย" -> {"action":"volUp","reply":"เบาไปเหรอลูกพี่ เดี๋ยวดีเจเร่งเสียงให้ตึงๆ เลย"}
 - "เปิดวอลลุ่มสัก 50%" -> {"action":"setVolume","value":50,"reply":"จัดไปลูกพี่ ปรับวอลลุ่ม 50 เปอร์เซ็นต์ให้แล้ว"}`;
 
