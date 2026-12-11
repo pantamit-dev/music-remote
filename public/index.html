@@ -389,130 +389,6 @@
     html:not(.dark) #nav-play-pause-btn,
     html:not(.dark) #navPlayPauseBtn { border-color: #FCF9F8 !important; }
     html:not(.dark) .uiverse-brand-btn { background-color: #1C1B1B; }
-    html:not(.dark) input[type="checkbox"] { accent-color: #B42900; }
-    html:not(.dark) #cfgPttHotkeyLabel {
-      background-color: rgba(28, 27, 27, 0.08) !important;
-      border-color: rgba(28, 27, 27, 0.22) !important;
-      color: #5C6300 !important;
-    }
-
-    /* From Uiverse.io by njesenberger - https://uiverse.io/njesenberger/thin-owl-11
-       MIT License, Copyright (c) njesenberger (Nicolas Jesenberger) */
-    .uiverse-3d-mic {
-      -webkit-appearance: none;
-      appearance: none;
-      position: relative;
-      isolation: isolate;
-      width: 100%;
-      border-width: 0;
-      padding: 0 8px 12px;
-      min-width: 10em;
-      box-sizing: border-box;
-      background: transparent;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .uiverse-3d-mic-top {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.625rem;
-      position: relative;
-      z-index: 0;
-      min-height: 48px;
-      padding: 10px 18px;
-      transform: translateY(0);
-      text-align: center;
-      color: #FFFFFF;
-      text-shadow: 0 -1px rgba(0, 0, 0, 0.35);
-      transition-property: transform, color;
-      transition-duration: 0.2s;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
-    .uiverse-3d-mic:active .uiverse-3d-mic-top,
-    .uiverse-3d-mic[aria-pressed="true"] .uiverse-3d-mic-top {
-      transform: translateY(6px);
-    }
-
-    .uiverse-3d-mic-top::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: 8px;
-      box-sizing: content-box;
-      background-image: radial-gradient(circle at 50% 25%, #FF6B3D, #FC430F 65%, #D63306);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 1px 2px 1px rgba(255, 255, 255, 0.16);
-      transition-property: border-radius, padding, transform, background-image, box-shadow;
-      transition-duration: 0.2s;
-    }
-
-    .uiverse-3d-mic:active .uiverse-3d-mic-top::after,
-    .uiverse-3d-mic[aria-pressed="true"] .uiverse-3d-mic-top::after {
-      border-radius: 10px;
-      padding: 0 2px;
-    }
-
-    .uiverse-3d-mic[aria-pressed="true"] .uiverse-3d-mic-top {
-      color: #141414;
-      text-shadow: 0 1px rgba(255, 255, 255, 0.35);
-    }
-
-    .uiverse-3d-mic[aria-pressed="true"] .uiverse-3d-mic-top::after {
-      background-image: radial-gradient(circle at 50% 25%, #F2FF4D, #E3F212 65%, #B8C900);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 20px rgba(227, 242, 18, 0.45);
-    }
-
-    .uiverse-3d-mic-bottom {
-      position: absolute;
-      z-index: -1;
-      bottom: 4px;
-      left: 4px;
-      border-radius: 10px / 16px 16px 10px 10px;
-      padding-top: 6px;
-      width: calc(100% - 8px);
-      height: calc(100% - 10px);
-      box-sizing: content-box;
-      background-color: #8F1F00;
-      background-image:
-        radial-gradient(4px 8px at 4px calc(100% - 8px), rgba(255, 255, 255, 0.25), transparent),
-        radial-gradient(4px 8px at calc(100% - 4px) calc(100% - 8px), rgba(255, 255, 255, 0.25), transparent),
-        radial-gradient(16px at -4px 0, rgba(255, 255, 255, 0.65), transparent),
-        radial-gradient(16px at calc(100% + 4px) 0, rgba(255, 255, 255, 0.65), transparent);
-      box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.55), inset 0 -1px 3px 3px rgba(0, 0, 0, 0.4);
-      transition-property: border-radius, padding-top, background-color;
-      transition-duration: 0.2s;
-    }
-
-    .uiverse-3d-mic:active .uiverse-3d-mic-bottom,
-    .uiverse-3d-mic[aria-pressed="true"] .uiverse-3d-mic-bottom {
-      border-radius: 10px 10px 8px 8px / 8px;
-      padding-top: 0;
-    }
-
-    .uiverse-3d-mic[aria-pressed="true"] .uiverse-3d-mic-bottom {
-      background-color: #5C6300;
-    }
-
-    .uiverse-3d-mic-base {
-      position: absolute;
-      z-index: -2;
-      top: 4px;
-      left: 0;
-      border-radius: 12px;
-      width: 100%;
-      height: calc(100% - 4px);
-      background-color: rgba(0, 0, 0, 0.35);
-      box-shadow: 0 1px 1px 0 rgba(255, 255, 255, 0.22), inset 0 2px 3px rgba(0, 0, 0, 0.45);
-    }
-
-    html:not(.dark) .uiverse-3d-mic-base {
-      background-color: rgba(28, 27, 27, 0.14);
-      box-shadow: 0 1px 1px 0 rgba(255, 255, 255, 0.8), inset 0 2px 2px rgba(0, 0, 0, 0.22);
-    }
 
     .modal-panel { overscroll-behavior: contain; }
   </style>
@@ -663,22 +539,10 @@
             <span id="voiceSource" aria-live="polite" class="font-label text-label-sm px-2.5 py-1 rounded-full bg-dark-tertiary-container/15 border border-dark-tertiary/30 text-dark-tertiary">พร้อมฟัง</span>
           </div>
 
-          <button id="micBtn" type="button" aria-pressed="false" class="uiverse-3d-mic font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary rounded-xl">
-            <div class="uiverse-3d-mic-top">
-              <span id="micIcon" class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">mic</span>
-              <span id="micLabel">กดเพื่อสั่งด้วยเสียง</span>
-            </div>
-            <div class="uiverse-3d-mic-bottom" aria-hidden="true"></div>
-            <div class="uiverse-3d-mic-base" aria-hidden="true"></div>
+          <button id="micBtn" type="button" class="w-full inline-flex items-center justify-center gap-2.5 min-h-[52px] px-5 py-3 rounded-lg bg-gradient-to-r from-dark-primary-container to-dark-secondary-container text-dark-surface-container-lowest font-label text-label-lg shadow-[0_0_24px_rgba(227,242,18,0.22)] transition-transform duration-state-change hover:opacity-95 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
+            <span id="micIcon" class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">mic</span>
+            <span id="micLabel">กดเพื่อสั่งด้วยเสียง</span>
           </button>
-
-          <div id="voicePttBar" class="hidden sm:flex items-center justify-between gap-2 px-3 py-1.5 rounded-md bg-white/5 border border-white/10 text-body-sm">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="material-symbols-outlined text-[16px] text-dark-secondary shrink-0" aria-hidden="true">keyboard</span>
-              <span id="voicePttHint" class="truncate opacity-80">คีย์ลัด Push-to-Talk: F9 (กดค้างพูด)</span>
-            </div>
-            <button id="openPttSettingsBtn" type="button" class="shrink-0 font-label text-label-sm text-dark-secondary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary rounded">ตั้งค่าปุ่ม</button>
-          </div>
 
           <p id="voiceTranscript" aria-live="polite" class="font-body text-body-sm opacity-70 leading-relaxed">
             ตัวอย่าง: “เปิดเพลงแสงสุดท้าย”, “ค้นหาเพลง Bodyslam”, “เลื่อนไปด้านหน้า 15 วินาที”, “เปิดวอลลุ่ม 50%”
@@ -851,14 +715,6 @@
 
         <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
           <div class="flex flex-col">
-            <span class="font-body text-body-md">แสดงหน้าต่าง Brave เบื้องหน้า</span>
-            <span class="font-body text-body-sm opacity-60">เปิดเพื่อแสดงหน้าต่าง Brave บนจอ (ปิดเพื่อซ่อนทำงานบนพื้นหลัง Windows)</span>
-          </div>
-          <input id="cfgShowBraveWindow" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
-        </label>
-
-        <label class="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10 cursor-pointer">
-          <div class="flex flex-col">
             <span class="font-body text-body-md">เปิดหน้าจอมือถือค้างไว้</span>
             <span class="font-body text-body-sm opacity-60">ป้องกันหน้าจอดับขณะใช้งานรีโมท (Wake Lock)</span>
           </div>
@@ -887,36 +743,6 @@
             <span id="cfgDuckVolLabel" class="font-mono tabular-nums">8%</span>
           </div>
           <input id="cfgDuckVol" type="range" min="0" max="50" step="1" value="8" class="w-full accent-[#FC430F]" />
-        </div>
-      </div>
-
-      <!-- Desktop Push-to-Talk Hotkey Settings -->
-      <div class="rounded-lg bg-white/5 border border-white/10 p-3.5 flex flex-col gap-3">
-        <label class="flex items-center justify-between gap-3 cursor-pointer">
-          <div class="flex flex-col">
-            <span class="font-body text-body-md">คีย์ลัด Push-to-Talk (เดสก์ท็อป)</span>
-            <span class="font-body text-body-sm opacity-60">กดคีย์บอร์ดเพื่อสั่งงานด้วยเสียง (รองรับ Global ผ่าน Helper)</span>
-          </div>
-          <input id="cfgPttEnabled" type="checkbox" class="w-5 h-5 cursor-pointer accent-[#FC430F] rounded bg-dark-surface-container-high border-white/20 text-dark-primary focus:ring-dark-primary" />
-        </label>
-
-        <div class="flex flex-col gap-1.5">
-          <span class="font-label text-label-sm opacity-75">โหมดการกดปุ่ม</span>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-ptt-mode="hold" class="min-h-[40px] rounded-md bg-dark-primary-container/20 border border-dark-primary/50 text-dark-secondary font-label text-label-sm">กดค้างพูด (Hold)</button>
-            <button type="button" data-ptt-mode="toggle" class="min-h-[40px] rounded-md bg-white/5 border border-white/10 font-label text-label-sm">กดสลับ (Toggle)</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-label text-label-sm opacity-75">ปุ่มคีย์ลัด</span>
-            <button id="cfgPttResetBtn" type="button" class="font-label text-label-sm opacity-70 hover:opacity-100 underline">รีเซ็ตเป็น F9</button>
-          </div>
-          <button id="cfgPttHotkeyBtn" type="button" class="w-full min-h-[44px] px-3.5 py-2 rounded-md bg-dark-surface-container-high/80 border border-white/15 flex items-center justify-between gap-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-secondary">
-            <span id="cfgPttCaptureHint" class="font-body text-body-sm opacity-75">คลิกแล้วกดปุ่มที่ต้องการ</span>
-            <kbd id="cfgPttHotkeyLabel" class="px-2.5 py-0.5 rounded bg-white/10 border border-white/15 font-mono text-mono-sm text-dark-secondary">F9</kbd>
-          </button>
         </div>
       </div>
 
@@ -1035,10 +861,6 @@
       autoDuckEnabled: true,
       autoDuckVolume: 8,
       autoSkipAd: true,
-      showBraveWindow: false,
-      pttEnabled: true,
-      pttMode: 'hold',
-      pttHotkey: 'F9',
       seekSeconds: 10,
       continuousMode: false,
       keepScreenAwake: false,
@@ -1060,9 +882,6 @@
 
     function renderSettingChips() {
       $('cfgAutoSkipAd').checked = state.autoSkipAd;
-      $('cfgShowBraveWindow').checked = !!state.showBraveWindow;
-      $('cfgPttEnabled').checked = !!state.pttEnabled;
-      $('cfgPttHotkeyLabel').textContent = formatHotkeyDisplay(state.pttHotkey || 'F9');
       $('cfgWakeLock').checked = state.keepScreenAwake;
       $('cfgContinuous').checked = state.continuousMode;
       $('cfgAutoDuck').checked = state.autoDuckEnabled;
@@ -1083,33 +902,6 @@
         btn.classList.toggle('bg-white/5', !active);
         btn.classList.toggle('border-white/10', !active);
       });
-
-      document.querySelectorAll('[data-ptt-mode]').forEach((btn) => {
-        const active = btn.getAttribute('data-ptt-mode') === state.pttMode;
-        btn.classList.toggle('bg-dark-primary-container/20', active);
-        btn.classList.toggle('border-dark-primary/50', active);
-        btn.classList.toggle('text-dark-secondary', active);
-        btn.classList.toggle('bg-white/5', !active);
-        btn.classList.toggle('border-white/10', !active);
-      });
-
-      const pttBar = $('voicePttBar');
-      if (pttBar) {
-        pttBar.classList.toggle('sm:flex', !!state.pttEnabled);
-        pttBar.classList.toggle('sm:hidden', !state.pttEnabled);
-        const modeText = state.pttMode === 'hold' ? 'กดค้างพูด' : 'กดสลับเปิด-ปิด';
-        $('voicePttHint').textContent = `คีย์ลัด Push-to-Talk: ${formatHotkeyDisplay(state.pttHotkey || 'F9')} (${modeText})`;
-      }
-    }
-
-    function formatHotkeyDisplay(hk) {
-      const labels = {
-        ControlLeft: 'Left Ctrl', ControlRight: 'Right Ctrl',
-        AltLeft: 'Left Alt', AltRight: 'Right Alt',
-        ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift',
-        Backquote: '`', Space: 'Space',
-      };
-      return String(hk || 'F9').split('+').map((p) => labels[p] || p).join(' + ');
     }
 
     async function loadSettings() {
@@ -1118,7 +910,6 @@
         state = { ...state, ...s };
         renderSettingChips();
         syncWakeLock(state.keepScreenAwake);
-        syncPttEventSource();
       } catch {}
     }
 
@@ -1127,7 +918,6 @@
       state = { ...state, ...s };
       renderSettingChips();
       syncWakeLock(state.keepScreenAwake);
-      syncPttEventSource();
       return state;
     }
 
@@ -1321,7 +1111,6 @@
 
     let savedVolumeBeforeDuck = null;
     let volumeChangedByVoice = false;
-    let inFlightVoiceCmd = null;
     let listening = false;
     let startingMic = false;
     let userStoppedMic = false;
@@ -1351,16 +1140,6 @@
       restoreAudio();
     }
 
-    // Graceful stop for Push-to-Talk release: lets SpeechRecognition finalize & send transcript
-    function finishListening() {
-      userStoppedMic = true;
-      if (rec) {
-        try { rec.stop(); } catch { stopListening(); }
-      } else {
-        stopListening();
-      }
-    }
-
     async function duckAudio() {
       if (!state.autoDuckEnabled || savedVolumeBeforeDuck !== null) return;
       try {
@@ -1387,39 +1166,26 @@
     async function sendVoiceCommand(text) {
       $('voiceTranscript').textContent = `“${text}”`;
       $('voiceSource').textContent = 'กำลังวิเคราะห์…';
-      const baseVolume = savedVolumeBeforeDuck;
-      const run = (async () => {
-        try {
-          const data = await api('/api/voice', {
-            method: 'POST',
-            body: JSON.stringify(baseVolume !== null ? { text, baseVolume } : { text }),
-          });
-          const { parsed, result } = data;
-          if (['setVolume', 'volUp', 'volDown', 'mute'].includes(parsed.action)) {
-            volumeChangedByVoice = true;
-            savedVolumeBeforeDuck = null;
-          }
-          $('voiceSource').textContent = `${parsed.source || 'rule'} • ${parsed.action}`;
-          if (parsed.action === 'search' && result?.results) {
-            renderResults(result.results);
-            const msg = parsed.reply || `พบ ${result.results.length} รายการสำหรับ “${parsed.query}”`;
-            showToast(msg);
-            speakReply(msg);
-          } else {
-            const msg = parsed.reply || `สั่งงาน: ${parsed.action}`;
-            showToast(msg);
-            speakReply(msg);
-          }
-          setTimeout(refreshStatus, 250);
-        } catch (err) {
-          $('voiceSource').textContent = 'ผิดพลาด';
-          showToast('สั่งงานไม่สำเร็จ: ' + err.message);
-        } finally {
-          if (inFlightVoiceCmd === run) inFlightVoiceCmd = null;
+      try {
+        const data = await api('/api/voice', { method: 'POST', body: JSON.stringify({ text }) });
+        const { parsed, result } = data;
+        if (['setVolume', 'volUp', 'volDown', 'mute'].includes(parsed.action)) volumeChangedByVoice = true;
+        $('voiceSource').textContent = `${parsed.source || 'rule'} • ${parsed.action}`;
+        if (parsed.action === 'search' && result?.results) {
+          renderResults(result.results);
+          const msg = parsed.reply || `พบ ${result.results.length} รายการสำหรับ “${parsed.query}”`;
+          showToast(msg);
+          speakReply(msg);
+        } else {
+          const msg = parsed.reply || `สั่งงาน: ${parsed.action}`;
+          showToast(msg);
+          speakReply(msg);
         }
-      })();
-      inFlightVoiceCmd = run;
-      return run;
+        setTimeout(refreshStatus, 400);
+      } catch (err) {
+        $('voiceSource').textContent = 'ผิดพลาด';
+        showToast('สั่งงานไม่สำเร็จ: ' + err.message);
+      }
     }
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1454,16 +1220,12 @@
         syncVoiceUI(true);
         $('voiceSource').textContent = state.autoDuckEnabled ? 'กำลังฟัง (ลดเสียงแล้ว)' : 'กำลังฟัง';
       };
-      instance.onend = async () => {
+      instance.onend = () => {
         if (rec !== instance) return;
         rec = null;
         startingMic = false;
         listening = false;
         syncVoiceUI(false);
-        // Wait for any in-flight voice command so Auto-Duck restore never overwrites a voice volume change
-        if (inFlightVoiceCmd) {
-          try { await inFlightVoiceCmd; } catch {}
-        }
         if (state.continuousMode && !userStoppedMic) {
           setTimeout(() => { if (state.continuousMode && !listening && !startingMic && !userStoppedMic) startListening(); }, 350);
         } else {
@@ -1508,172 +1270,6 @@
     }
 
     $('micBtn').addEventListener('click', toggleVoice);
-    if ($('openPttSettingsBtn')) {
-      $('openPttSettingsBtn').addEventListener('click', () => {
-        draftPttMode = state.pttMode || 'hold';
-        draftPttHotkey = state.pttHotkey || 'F9';
-        renderSettingChips();
-        openModal($('settingsModal'));
-      });
-    }
-
-    // Desktop Push-to-Talk (Global SSE + In-Browser Keyboard + Key Capture)
-    let pttEventSource = null;
-    let capturingHotkey = false;
-    let draftPttMode = 'hold';
-    let draftPttHotkey = 'F9';
-    let pttHeldBy = null;
-    let lastPttSignalAt = { down: 0, up: 0 };
-
-    function setHotkeyCaptureUI(active) {
-      capturingHotkey = active;
-      const btn = $('cfgPttHotkeyBtn');
-      const hint = $('cfgPttCaptureHint');
-      if (!btn || !hint) return;
-      btn.classList.toggle('border-dark-secondary', active);
-      btn.classList.toggle('ring-2', active);
-      btn.classList.toggle('ring-dark-secondary/60', active);
-      hint.textContent = active ? 'กดปุ่มคีย์ลัดที่ต้องการ… (Esc ยกเลิก)' : 'คลิกแล้วกดปุ่มที่ต้องการ';
-    }
-
-    function eventToCanonicalHotkey(e) {
-      const code = e.code || '';
-      const modSet = new Set(['ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'ShiftLeft', 'ShiftRight', 'MetaLeft', 'MetaRight']);
-      const isModOnly = modSet.has(code);
-
-      let mainKey = '';
-      if (/^F([1-9]|1[0-2])$/.test(code)) mainKey = code;
-      else if (/^Key([A-Z])$/.test(code)) mainKey = code.slice(3);
-      else if (/^Digit([0-9])$/.test(code)) mainKey = code.slice(5);
-      else if (/^Numpad[0-9]$/.test(code)) mainKey = code;
-      else if (['Space', 'Tab', 'Backquote', 'CapsLock', 'Insert', 'Pause', 'ScrollLock', 'Home', 'End', 'PageUp', 'PageDown'].includes(code)) mainKey = code;
-      else if (['ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'ShiftLeft', 'ShiftRight'].includes(code)) mainKey = code;
-      else return '';
-
-      if (isModOnly) return mainKey;
-      const parts = [];
-      if (e.ctrlKey) parts.push('Ctrl');
-      if (e.altKey) parts.push('Alt');
-      if (e.shiftKey) parts.push('Shift');
-      parts.push(mainKey);
-      return parts.join('+');
-    }
-
-    function matchesHotkeyDown(e, hotkey) {
-      if (!hotkey) return false;
-      const canonical = eventToCanonicalHotkey(e);
-      return canonical.toUpperCase() === String(hotkey).toUpperCase();
-    }
-
-    function matchesHotkeyUp(e, hotkey) {
-      if (!hotkey) return false;
-      const parts = String(hotkey).toUpperCase().split('+');
-      const code = (e.code || '').toUpperCase();
-      if (parts.includes(code)) return true;
-      if (code.startsWith('KEY') && parts.includes(code.slice(3))) return true;
-      if (code.startsWith('DIGIT') && parts.includes(code.slice(5))) return true;
-      if (parts.includes('CTRL') && (code === 'CONTROLLEFT' || code === 'CONTROLRIGHT')) return true;
-      if (parts.includes('ALT') && (code === 'ALTLEFT' || code === 'ALTRIGHT')) return true;
-      if (parts.includes('SHIFT') && (code === 'SHIFTLEFT' || code === 'SHIFTRIGHT')) return true;
-      return false;
-    }
-
-    function handlePttSignal(type, source) {
-      if (!state.pttEnabled || capturingHotkey) return;
-      const now = Date.now();
-      if (now - (lastPttSignalAt[type] || 0) < 150) return;
-      lastPttSignalAt[type] = now;
-
-      if (state.pttMode === 'hold') {
-        if (type === 'down') {
-          pttHeldBy = source;
-          if (!listening && !startingMic) startListening();
-        } else if (type === 'up') {
-          if (pttHeldBy || listening || startingMic) {
-            pttHeldBy = null;
-            finishListening();
-          }
-        }
-      } else if (type === 'down') {
-        toggleVoice();
-      }
-    }
-
-    function syncPttEventSource() {
-      if (state.pttEnabled && !pttEventSource && typeof EventSource !== 'undefined') {
-        pttEventSource = new EventSource('/api/ptt/events');
-        pttEventSource.onmessage = (ev) => {
-          try {
-            const msg = JSON.parse(ev.data);
-            if (msg.type === 'down' || msg.type === 'up') {
-              handlePttSignal(msg.type, 'global');
-            }
-          } catch {}
-        };
-      } else if (!state.pttEnabled && pttEventSource) {
-        pttEventSource.close();
-        pttEventSource = null;
-      }
-    }
-
-    document.addEventListener('keydown', (e) => {
-      if (capturingHotkey) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.key === 'Escape') {
-          setHotkeyCaptureUI(false);
-          return;
-        }
-        const captured = eventToCanonicalHotkey(e);
-        if (!captured) return;
-        draftPttHotkey = captured;
-        $('cfgPttHotkeyLabel').textContent = formatHotkeyDisplay(captured);
-        // If user pressed a standalone modifier (Ctrl/Alt/Shift), keep listening briefly in case they press a second key, or accept on keyup
-        const isPureMod = ['ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'ShiftLeft', 'ShiftRight'].includes(e.code);
-        if (!isPureMod) {
-          setHotkeyCaptureUI(false);
-        }
-        return;
-      }
-
-      if (e.key === 'Escape') {
-        closeModal($('playlistModal'));
-        closeModal($('settingsModal'));
-        return;
-      }
-
-      if (!state.pttEnabled || e.repeat) return;
-      const tag = document.activeElement?.tagName;
-      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
-      const isComboOrFn = /^F([1-9]|1[0-2])$/i.test(state.pttHotkey) || String(state.pttHotkey).includes('+');
-      if (isTyping && !isComboOrFn) return;
-
-      if (matchesHotkeyDown(e, state.pttHotkey)) {
-        e.preventDefault();
-        handlePttSignal('down', 'browser');
-      }
-    }, true);
-
-    document.addEventListener('keyup', (e) => {
-      if (capturingHotkey) {
-        const isPureMod = ['ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'ShiftLeft', 'ShiftRight'].includes(e.code);
-        if (isPureMod && draftPttHotkey === e.code) {
-          setHotkeyCaptureUI(false);
-        }
-        return;
-      }
-      if (!state.pttEnabled || state.pttMode !== 'hold') return;
-      if (pttHeldBy === 'browser' && matchesHotkeyUp(e, state.pttHotkey)) {
-        e.preventDefault();
-        handlePttSignal('up', 'browser');
-      }
-    }, true);
-
-    window.addEventListener('blur', () => {
-      if (pttHeldBy === 'browser' && state.pttMode === 'hold') {
-        handlePttSignal('up', 'browser');
-      }
-    });
 
     // Bottom nav scroll + synced voice button
     $('mobileNav').addEventListener('change', (e) => {
@@ -1695,8 +1291,13 @@
     function closeModal(el) {
       el.classList.add('hidden');
       el.classList.remove('flex');
-      if (el === $('settingsModal')) setHotkeyCaptureUI(false);
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal($('playlistModal'));
+        closeModal($('settingsModal'));
+      }
+    });
 
     // Playlist Modal
     let playlistsData = [];
@@ -1827,12 +1428,7 @@
     });
 
     // Settings Modal
-    $('settingsBtn').addEventListener('click', () => {
-      draftPttMode = state.pttMode || 'hold';
-      draftPttHotkey = state.pttHotkey || 'F9';
-      renderSettingChips();
-      openModal($('settingsModal'));
-    });
+    $('settingsBtn').addEventListener('click', () => { renderSettingChips(); openModal($('settingsModal')); });
     $('closeSettingsBtn').addEventListener('click', () => closeModal($('settingsModal')));
     $('settingsModal').addEventListener('click', (e) => { if (e.target === $('settingsModal')) closeModal($('settingsModal')); });
     $('cfgDuckVol').addEventListener('input', (e) => { $('cfgDuckVolLabel').textContent = `${e.target.value}%`; });
@@ -1842,36 +1438,16 @@
         renderSettingChips();
       });
     });
-    document.querySelectorAll('[data-ptt-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        draftPttMode = btn.getAttribute('data-ptt-mode');
-        state.pttMode = draftPttMode;
-        renderSettingChips();
-      });
-    });
-    $('cfgPttHotkeyBtn').addEventListener('click', () => {
-      setHotkeyCaptureUI(!capturingHotkey);
-    });
-    $('cfgPttResetBtn').addEventListener('click', () => {
-      draftPttHotkey = 'F9';
-      $('cfgPttHotkeyLabel').textContent = formatHotkeyDisplay('F9');
-      setHotkeyCaptureUI(false);
-    });
     $('testTtsBtn').addEventListener('click', async () => {
       state.ttsEnabled = true;
       state.ttsEngine = $('cfgTtsEngine').value;
       state.ttsVoice = $('cfgTtsVoice').value;
-      await speakReply('เดี๋ยวจัดให้ลูกพี่ ทดสอบเสียงดีเจวัยรุ่นครับ!');
+      await speakReply('ทดสอบเสียงตอบกลับภาษาไทยครับ');
     });
     $('saveSettingsBtn').addEventListener('click', async () => {
       try {
-        setHotkeyCaptureUI(false);
         await saveSettings({
           autoSkipAd: $('cfgAutoSkipAd').checked,
-          showBraveWindow: $('cfgShowBraveWindow').checked,
-          pttEnabled: $('cfgPttEnabled').checked,
-          pttMode: draftPttMode || state.pttMode,
-          pttHotkey: draftPttHotkey || state.pttHotkey || 'F9',
           keepScreenAwake: $('cfgWakeLock').checked,
           continuousMode: $('cfgContinuous').checked,
           autoDuckEnabled: $('cfgAutoDuck').checked,

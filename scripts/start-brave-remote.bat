@@ -1,2 +1,0 @@
-@echo off
-start "" "%ProgramFiles%\BraveSoftware\Brave-Browser\Application\brave.exe" --remote-debugging-port=9222 --user-data-dir="%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data Remote" --autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling --disable-features=CalculateNativeWinOcclusion https://www.youtube.com
